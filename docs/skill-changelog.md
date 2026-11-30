@@ -10,6 +10,13 @@ sha256sum skill.md
 
 The hash must equal the one recorded below for its version.
 
+## 1.0.17
+
+- Date: 2026-11-30
+- SHA-256: `5b089bbee2da3e6c1bb8bcde9e6aa1c14f0472720b47df68e34cb1ae0182b595`
+- Pins: `@odingard/guardian-sdk` 0.6.3. The other pins are unchanged from 1.0.16.
+- Pins the SDK release with permission passports. 4D points at the tag `skill-v1.0.17`. No other change.
+
 ## 1.0.16
 
 - Date: 2026-11-21

@@ -24,7 +24,7 @@ export type Project = Readonly<{
 
 /** Released versions this command installs (checked against the packages). */
 export const VERSIONS = Object.freeze({
-  "@odingard/guardian-sdk": "0.6.2",
+  "@odingard/guardian-sdk": "0.6.3",
   "@odingard/guardian-langchain": "0.6.0",
   "@odingard/guardian-vercel-ai": "0.6.0",
   "@odingard/guardian-openai-agents": "0.4.0",
