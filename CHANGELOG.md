@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## sdk 0.6.3, released 2026-11-30
 
 ### Added: permission passports
 
