@@ -182,3 +182,13 @@ export {
   X402_PASSPORT_EXTENSION,
   x402Passport,
 } from "./passport-placement.js";
+export {
+  passportSignatureBase,
+  passportSignatureParams,
+  verifyPassportSignature,
+  PASSPORT_SIGNATURE_LABEL,
+  PASSPORT_SIGNATURE_TAG,
+  type PassportSignatureCheck,
+  type PassportSignatureComponents,
+  type PassportSignatureParams,
+} from "./passport-http-signature.js";
