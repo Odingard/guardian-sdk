@@ -14,6 +14,7 @@ import {
   type McpInstallParametersV1,
   type ToolInvokeParametersV1,
 } from "./contracts/index.js";
+import { createAgentProofSigner, type AgentProofPrivateJwk } from "./proof.js";
 
 /**
  * developer SDK — a thin typed client over the Guardian agent REST
@@ -32,6 +33,13 @@ export type GuardianClientConfig = Readonly<{
   credential: string;
   /** Adapter audience for executes; defaults to the tool adapter. */
   adapterId?: string;
+  /**
+   * Optional proof of possession: the agent's private key (from
+   * `generateAgentProofKey`). When set, every request is signed and sent
+   * with a `DPoP` header, so a copied credential alone cannot act as this
+   * agent once its owner requires the proof. The key is never sent.
+   */
+  proofKey?: AgentProofPrivateJwk;
   fetch?: typeof fetch;
 }>;
 
@@ -351,6 +359,26 @@ export interface GuardianClient {
     | { ok: false; reasonCode: string }
   >;
   /**
+   * A permission passport (`gp1.…`) for this agent's own authorized
+   * request, for one receiver (`audience`, an https origin). Send it as the
+   * `Guardian-Passport` header (see `attachPassport`). Refused when the
+   * request is not authorized or no longer in force, or when the deployment
+   * does not issue passports.
+   */
+  passport?(
+    requestId: string,
+    audience: string,
+  ): Promise<
+    | {
+        ok: true;
+        passport: string;
+        /** The RFC 9421 `guardian` pair: `Signature-Input` and `Signature`. */
+        signatureInput?: string;
+        signature?: string;
+      }
+    | { ok: false; reasonCode: string }
+  >;
+  /**
    * This agent's own requests still waiting for a person (held as ASK),
    * from newest to oldest, at most `limit` (1 to 100, default 20) per page.
    * It reads and changes nothing, and never returns another agent's
@@ -458,23 +486,40 @@ export function createGuardianClient(
 ): GuardianClient {
   const transport: FetchLike = config.fetch ?? fetch;
   const base = config.baseUrl.replace(/\/+$/, "");
+  const proof = config.proofKey
+    ? createAgentProofSigner(config.proofKey)
+    : null;
   const call = async (
     path: string,
     body?: unknown,
     method: "GET" | "POST" = "POST",
     extraHeaders: Readonly<Record<string, string>> = {},
   ) => {
-    const init: RequestInit = {
-      method,
-      headers: {
-        authorization: `Bearer ${config.credential}`,
-        ...(body === undefined ? {} : { "content-type": "application/json" }),
-        ...extraHeaders,
-      },
-      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-    };
+    // Serialized once: the bytes that are signed are the bytes sent.
+    const text = body === undefined ? undefined : JSON.stringify(body);
     let response: Response;
     try {
+      const init: RequestInit = {
+        method,
+        headers: {
+          authorization: `Bearer ${config.credential}`,
+          ...(text === undefined ? {} : { "content-type": "application/json" }),
+          ...extraHeaders,
+          // Last, so nothing passed in can replace the proof. A signing
+          // failure is caught below: no proof, no request.
+          ...(proof
+            ? {
+                DPoP: await proof.header({
+                  method,
+                  url: `${base}${path}`,
+                  credential: config.credential,
+                  ...(text === undefined ? {} : { body: text }),
+                }),
+              }
+            : {}),
+        },
+        ...(text === undefined ? {} : { body: text }),
+      };
       response = await transport(`${base}${path}`, init);
     } catch {
       // Fail closed: an unreachable Guardian is a refusal, never an allow.
@@ -776,6 +821,36 @@ export function createGuardianClient(
         requestId: data.requestId as string,
         receipts: data.receipts as readonly unknown[],
       };
+    },
+
+    async passport(requestId, audience) {
+      const response = await call("/v1/agent/passports", {
+        requestId,
+        audience,
+      });
+      const data = response.body;
+      if (
+        !data ||
+        data.ok !== true ||
+        typeof data.passport !== "string" ||
+        !data.passport.startsWith("gp1.")
+      ) {
+        return {
+          ok: false,
+          reasonCode:
+            typeof data?.code === "string"
+              ? data.code
+              : `HTTP_${response.status}`,
+        };
+      }
+      const pair =
+        typeof data.signatureInput === "string" &&
+        typeof data.signature === "string" &&
+        data.signatureInput.startsWith("guardian=") &&
+        data.signature.startsWith("guardian=:")
+          ? { signatureInput: data.signatureInput, signature: data.signature }
+          : {};
+      return { ok: true, passport: data.passport, ...pair };
     },
   };
 }
