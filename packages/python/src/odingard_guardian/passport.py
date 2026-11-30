@@ -15,6 +15,7 @@ import binascii
 import hashlib
 import json
 import re
+import time
 from typing import Any, Callable, Dict, Iterable, Mapping, Optional, Sequence, Union
 from urllib.parse import urlsplit
 
@@ -116,6 +117,8 @@ def _origin_of(url: str) -> Optional[str]:
         return None
     port = parts.port
     host = parts.hostname
+    if ":" in host:
+        host = f"[{host}]"
     return f"https://{host}" if port in (None, 443) else f"https://{host}:{port}"
 
 
@@ -383,10 +386,15 @@ def verify_passport(
         return _no("VERIFIER_MISCONFIGURED")
 
 
-def memory_replay_store() -> Callable[[str, int], bool]:
+def memory_replay_store(
+    now: Callable[[], float] = lambda: time.time() * 1000,
+) -> Callable[[str, int], bool]:
     seen: Dict[str, int] = {}
 
     def first_use(pid: str, expires_ms: int) -> bool:
+        at = now()
+        for old in [k for k, until in seen.items() if until <= at]:
+            del seen[old]
         if pid in seen:
             return False
         seen[pid] = expires_ms

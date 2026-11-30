@@ -80,7 +80,7 @@ export function passportSignatureBase(
 }
 
 const PARAMS = new RegExp(
-  '^guardian=(\\((?:"[a-z0-9@-]+"(?: "[a-z0-9@-]+")*)\\))' +
+  '^guardian=(\\((?:"[a-z0-9@_.-]+"(?: "[a-z0-9@_.-]+")*)\\))' +
     ";created=(\\d{1,12});expires=(\\d{1,12})" +
     ';keyid="([A-Za-z0-9_.:-]{1,128})";alg="ed25519"' +
     ';nonce="(gpp_[0-9a-f]{32})";tag="gpassport"$',

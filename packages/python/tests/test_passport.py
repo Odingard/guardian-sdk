@@ -18,7 +18,7 @@ def check(case, first_use=None):
         keys=VECTORS["keys"],
         audience=case["audience"],
         request=case["request"],
-        first_use=first_use or memory_replay_store(),
+        first_use=first_use or memory_replay_store(lambda: case["now"]),
         now_ms=case["now"],
         expected_amount=case.get("expectedAmount"),
     )
@@ -33,7 +33,7 @@ class PassportVectors(unittest.TestCase):
 
     def test_replay(self):
         case = next(c for c in VECTORS["cases"] if c["name"] == "pay-ok")
-        store = memory_replay_store()
+        store = memory_replay_store(lambda: case["now"])
         self.assertTrue(check(case, store)["valid"])
         self.assertEqual(check(case, store)["reasonCode"], "REPLAYED")
 

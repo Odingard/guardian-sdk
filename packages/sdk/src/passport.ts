@@ -761,6 +761,8 @@ export async function fetchWithPassport(
     method: init.method,
     headers: finalHeaders,
     ...(init.body === undefined ? {} : { body: init.body }),
+    // A passport is for this origin only: never follow a redirect with it.
+    ...(attached ? { redirect: "manual" as const } : {}),
   });
   return Object.assign(response, { passportAttached: attached });
 }
