@@ -1,0 +1,745 @@
+{
+  "format": "gpassport.v1-vectors",
+  "note": "Fixed test key (RFC 8032 test 1 seed); never a real Guardian key. Each case is checked with a fresh replay store.",
+  "audience": "https://shop.example",
+  "keys": {
+    "format": "gpassport-keys.v1",
+    "keys": [
+      {
+        "kty": "OKP",
+        "crv": "Ed25519",
+        "kid": "gpkey_21fe31dfa154a261626bf854046fd227",
+        "use": "sig",
+        "alg": "EdDSA",
+        "x": "11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo",
+        "state": "active"
+      }
+    ]
+  },
+  "privateSeedHex": "9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60",
+  "authorized": {
+    "get": {
+      "method": "GET",
+      "url": "https://shop.example/v1/orders/42",
+      "headers": [
+        {
+          "name": "accept",
+          "value": "application/json"
+        }
+      ],
+      "claims": {
+        "v": "gpassport.v1",
+        "pid": "gpp_0123456789abcdef0123456789abcdef",
+        "iss": "api.odingard.com",
+        "kid": "gpkey_21fe31dfa154a261626bf854046fd227",
+        "aud": "https://shop.example",
+        "iat": 1796000000000,
+        "exp": 1796000300000,
+        "act": "api.request",
+        "bind": "6fe0d19d4452f2b3a22c4a5e2df6eff31aded1ce2b74d13638c0c1fa4f3cdc89",
+        "basis": "standing",
+        "hv": "session"
+      },
+      "passport": "gp1.eyJhY3QiOiJhcGkucmVxdWVzdCIsImF1ZCI6Imh0dHBzOi8vc2hvcC5leGFtcGxlIiwiYmFzaXMiOiJzdGFuZGluZyIsImJpbmQiOiI2ZmUwZDE5ZDQ0NTJmMmIzYTIyYzRhNWUyZGY2ZWZmMzFhZGVkMWNlMmI3NGQxMzYzOGMwYzFmYTRmM2NkYzg5IiwiZXhwIjoxNzk2MDAwMzAwMDAwLCJodiI6InNlc3Npb24iLCJpYXQiOjE3OTYwMDAwMDAwMDAsImlzcyI6ImFwaS5vZGluZ2FyZC5jb20iLCJraWQiOiJncGtleV8yMWZlMzFkZmExNTRhMjYxNjI2YmY4NTQwNDZmZDIyNyIsInBpZCI6ImdwcF8wMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsInYiOiJncGFzc3BvcnQudjEifQ.uhRRFBkMQNqgBL3GYU59jvs2UjD4WMWH9rzBq6HfzHFPBKsYT4mrpWLi2xKCzrfq9W3b_Zpi-FNWIQFylIFYAg"
+    },
+    "pay": {
+      "method": "POST",
+      "url": "https://shop.example/v1/charges",
+      "headers": [
+        {
+          "name": "content-type",
+          "value": "application/json"
+        }
+      ],
+      "body": "{\"amount\":1500,\"currency\":\"usd\",\"item\":\"sku_1\"}",
+      "idempotencyKey": "idem_42",
+      "claims": {
+        "v": "gpassport.v1",
+        "pid": "gpp_0123456789abcdef0123456789abcdef",
+        "iss": "api.odingard.com",
+        "kid": "gpkey_21fe31dfa154a261626bf854046fd227",
+        "aud": "https://shop.example",
+        "iat": 1796000000000,
+        "exp": 1796000300000,
+        "act": "api.request",
+        "bind": "9cafa27900b05a606d3a450bed6db0d5129d2cb1ba4afa255b3d3c419faa458c",
+        "basis": "approved",
+        "hv": "passkey",
+        "amt": {
+          "valueCents": 1500,
+          "currency": "USD"
+        }
+      },
+      "passport": "gp1.eyJhY3QiOiJhcGkucmVxdWVzdCIsImFtdCI6eyJjdXJyZW5jeSI6IlVTRCIsInZhbHVlQ2VudHMiOjE1MDB9LCJhdWQiOiJodHRwczovL3Nob3AuZXhhbXBsZSIsImJhc2lzIjoiYXBwcm92ZWQiLCJiaW5kIjoiOWNhZmEyNzkwMGIwNWE2MDZkM2E0NTBiZWQ2ZGIwZDUxMjlkMmNiMWJhNGFmYTI1NWIzZDNjNDE5ZmFhNDU4YyIsImV4cCI6MTc5NjAwMDMwMDAwMCwiaHYiOiJwYXNza2V5IiwiaWF0IjoxNzk2MDAwMDAwMDAwLCJpc3MiOiJhcGkub2RpbmdhcmQuY29tIiwia2lkIjoiZ3BrZXlfMjFmZTMxZGZhMTU0YTI2MTYyNmJmODU0MDQ2ZmQyMjciLCJwaWQiOiJncHBfMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJ2IjoiZ3Bhc3Nwb3J0LnYxIn0.n59PecQ0fMtvtQ5CX_AvapbrounxDcGgPdhcTTIF7f6gQRo6CdPIQXywt5CMuv-d0zLW3i1jR7kwM5rFDFr9AQ"
+    }
+  },
+  "cases": [
+    {
+      "audience": "https://shop.example",
+      "name": "get-ok",
+      "passport": "gp1.eyJhY3QiOiJhcGkucmVxdWVzdCIsImF1ZCI6Imh0dHBzOi8vc2hvcC5leGFtcGxlIiwiYmFzaXMiOiJzdGFuZGluZyIsImJpbmQiOiI2ZmUwZDE5ZDQ0NTJmMmIzYTIyYzRhNWUyZGY2ZWZmMzFhZGVkMWNlMmI3NGQxMzYzOGMwYzFmYTRmM2NkYzg5IiwiZXhwIjoxNzk2MDAwMzAwMDAwLCJodiI6InNlc3Npb24iLCJpYXQiOjE3OTYwMDAwMDAwMDAsImlzcyI6ImFwaS5vZGluZ2FyZC5jb20iLCJraWQiOiJncGtleV8yMWZlMzFkZmExNTRhMjYxNjI2YmY4NTQwNDZmZDIyNyIsInBpZCI6ImdwcF8wMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsInYiOiJncGFzc3BvcnQudjEifQ.uhRRFBkMQNqgBL3GYU59jvs2UjD4WMWH9rzBq6HfzHFPBKsYT4mrpWLi2xKCzrfq9W3b_Zpi-FNWIQFylIFYAg",
+      "request": {
+        "method": "GET",
+        "targetUri": "https://shop.example/v1/orders/42",
+        "headers": {
+          "accept": "application/json",
+          "Guardian-Passport": "gp1.eyJhY3QiOiJhcGkucmVxdWVzdCIsImF1ZCI6Imh0dHBzOi8vc2hvcC5leGFtcGxlIiwiYmFzaXMiOiJzdGFuZGluZyIsImJpbmQiOiI2ZmUwZDE5ZDQ0NTJmMmIzYTIyYzRhNWUyZGY2ZWZmMzFhZGVkMWNlMmI3NGQxMzYzOGMwYzFmYTRmM2NkYzg5IiwiZXhwIjoxNzk2MDAwMzAwMDAwLCJodiI6InNlc3Npb24iLCJpYXQiOjE3OTYwMDAwMDAwMDAsImlzcyI6ImFwaS5vZGluZ2FyZC5jb20iLCJraWQiOiJncGtleV8yMWZlMzFkZmExNTRhMjYxNjI2YmY4NTQwNDZmZDIyNyIsInBpZCI6ImdwcF8wMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsInYiOiJncGFzc3BvcnQudjEifQ.uhRRFBkMQNqgBL3GYU59jvs2UjD4WMWH9rzBq6HfzHFPBKsYT4mrpWLi2xKCzrfq9W3b_Zpi-FNWIQFylIFYAg",
+          "User-Agent": "agent/1.0"
+        }
+      },
+      "now": 1796000060000,
+      "expect": "ok"
+    },
+    {
+      "audience": "https://shop.example",
+      "name": "pay-ok",
+      "passport": "gp1.eyJhY3QiOiJhcGkucmVxdWVzdCIsImFtdCI6eyJjdXJyZW5jeSI6IlVTRCIsInZhbHVlQ2VudHMiOjE1MDB9LCJhdWQiOiJodHRwczovL3Nob3AuZXhhbXBsZSIsImJhc2lzIjoiYXBwcm92ZWQiLCJiaW5kIjoiOWNhZmEyNzkwMGIwNWE2MDZkM2E0NTBiZWQ2ZGIwZDUxMjlkMmNiMWJhNGFmYTI1NWIzZDNjNDE5ZmFhNDU4YyIsImV4cCI6MTc5NjAwMDMwMDAwMCwiaHYiOiJwYXNza2V5IiwiaWF0IjoxNzk2MDAwMDAwMDAwLCJpc3MiOiJhcGkub2RpbmdhcmQuY29tIiwia2lkIjoiZ3BrZXlfMjFmZTMxZGZhMTU0YTI2MTYyNmJmODU0MDQ2ZmQyMjciLCJwaWQiOiJncHBfMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJ2IjoiZ3Bhc3Nwb3J0LnYxIn0.n59PecQ0fMtvtQ5CX_AvapbrounxDcGgPdhcTTIF7f6gQRo6CdPIQXywt5CMuv-d0zLW3i1jR7kwM5rFDFr9AQ",
+      "request": {
+        "method": "POST",
+        "targetUri": "https://shop.example/v1/charges",
+        "headers": {
+          "content-type": "application/json",
+          "Idempotency-Key": "idem_42",
+          "Guardian-Passport": "gp1.eyJhY3QiOiJhcGkucmVxdWVzdCIsImFtdCI6eyJjdXJyZW5jeSI6IlVTRCIsInZhbHVlQ2VudHMiOjE1MDB9LCJhdWQiOiJodHRwczovL3Nob3AuZXhhbXBsZSIsImJhc2lzIjoiYXBwcm92ZWQiLCJiaW5kIjoiOWNhZmEyNzkwMGIwNWE2MDZkM2E0NTBiZWQ2ZGIwZDUxMjlkMmNiMWJhNGFmYTI1NWIzZDNjNDE5ZmFhNDU4YyIsImV4cCI6MTc5NjAwMDMwMDAwMCwiaHYiOiJwYXNza2V5IiwiaWF0IjoxNzk2MDAwMDAwMDAwLCJpc3MiOiJhcGkub2RpbmdhcmQuY29tIiwia2lkIjoiZ3BrZXlfMjFmZTMxZGZhMTU0YTI2MTYyNmJmODU0MDQ2ZmQyMjciLCJwaWQiOiJncHBfMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJ2IjoiZ3Bhc3Nwb3J0LnYxIn0.n59PecQ0fMtvtQ5CX_AvapbrounxDcGgPdhcTTIF7f6gQRo6CdPIQXywt5CMuv-d0zLW3i1jR7kwM5rFDFr9AQ",
+          "User-Agent": "agent/1.0",
+          "Content-Digest": "sha-256=:8gvH+BQx9mU4Cylu72axKluyhxalWbA9DS4+6pXLBoE=:"
+        },
+        "body": "{\"amount\":1500,\"currency\":\"usd\",\"item\":\"sku_1\"}"
+      },
+      "now": 1796000060000,
+      "expectedAmount": {
+        "valueCents": 1500,
+        "currency": "USD"
+      },
+      "expect": "ok"
+    },
+    {
+      "audience": "https://other.example",
+      "name": "wrong-audience",
+      "passport": "gp1.eyJhY3QiOiJhcGkucmVxdWVzdCIsImFtdCI6eyJjdXJyZW5jeSI6IlVTRCIsInZhbHVlQ2VudHMiOjE1MDB9LCJhdWQiOiJodHRwczovL3Nob3AuZXhhbXBsZSIsImJhc2lzIjoiYXBwcm92ZWQiLCJiaW5kIjoiOWNhZmEyNzkwMGIwNWE2MDZkM2E0NTBiZWQ2ZGIwZDUxMjlkMmNiMWJhNGFmYTI1NWIzZDNjNDE5ZmFhNDU4YyIsImV4cCI6MTc5NjAwMDMwMDAwMCwiaHYiOiJwYXNza2V5IiwiaWF0IjoxNzk2MDAwMDAwMDAwLCJpc3MiOiJhcGkub2RpbmdhcmQuY29tIiwia2lkIjoiZ3BrZXlfMjFmZTMxZGZhMTU0YTI2MTYyNmJmODU0MDQ2ZmQyMjciLCJwaWQiOiJncHBfMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJ2IjoiZ3Bhc3Nwb3J0LnYxIn0.n59PecQ0fMtvtQ5CX_AvapbrounxDcGgPdhcTTIF7f6gQRo6CdPIQXywt5CMuv-d0zLW3i1jR7kwM5rFDFr9AQ",
+      "request": {
+        "method": "POST",
+        "targetUri": "https://other.example/v1/charges",
+        "headers": {
+          "content-type": "application/json",
+          "Idempotency-Key": "idem_42",
+          "Guardian-Passport": "gp1.eyJhY3QiOiJhcGkucmVxdWVzdCIsImFtdCI6eyJjdXJyZW5jeSI6IlVTRCIsInZhbHVlQ2VudHMiOjE1MDB9LCJhdWQiOiJodHRwczovL3Nob3AuZXhhbXBsZSIsImJhc2lzIjoiYXBwcm92ZWQiLCJiaW5kIjoiOWNhZmEyNzkwMGIwNWE2MDZkM2E0NTBiZWQ2ZGIwZDUxMjlkMmNiMWJhNGFmYTI1NWIzZDNjNDE5ZmFhNDU4YyIsImV4cCI6MTc5NjAwMDMwMDAwMCwiaHYiOiJwYXNza2V5IiwiaWF0IjoxNzk2MDAwMDAwMDAwLCJpc3MiOiJhcGkub2RpbmdhcmQuY29tIiwia2lkIjoiZ3BrZXlfMjFmZTMxZGZhMTU0YTI2MTYyNmJmODU0MDQ2ZmQyMjciLCJwaWQiOiJncHBfMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJ2IjoiZ3Bhc3Nwb3J0LnYxIn0.n59PecQ0fMtvtQ5CX_AvapbrounxDcGgPdhcTTIF7f6gQRo6CdPIQXywt5CMuv-d0zLW3i1jR7kwM5rFDFr9AQ",
+          "User-Agent": "agent/1.0",
+          "Content-Digest": "sha-256=:8gvH+BQx9mU4Cylu72axKluyhxalWbA9DS4+6pXLBoE=:"
+        },
+        "body": "{\"amount\":1500,\"currency\":\"usd\",\"item\":\"sku_1\"}"
+      },
+      "now": 1796000060000,
+      "expectedAmount": {
+        "valueCents": 1500,
+        "currency": "USD"
+      },
+      "expect": "WRONG_AUDIENCE"
+    },
+    {
+      "audience": "https://shop.example",
+      "name": "expired",
+      "passport": "gp1.eyJhY3QiOiJhcGkucmVxdWVzdCIsImFtdCI6eyJjdXJyZW5jeSI6IlVTRCIsInZhbHVlQ2VudHMiOjE1MDB9LCJhdWQiOiJodHRwczovL3Nob3AuZXhhbXBsZSIsImJhc2lzIjoiYXBwcm92ZWQiLCJiaW5kIjoiOWNhZmEyNzkwMGIwNWE2MDZkM2E0NTBiZWQ2ZGIwZDUxMjlkMmNiMWJhNGFmYTI1NWIzZDNjNDE5ZmFhNDU4YyIsImV4cCI6MTc5NjAwMDMwMDAwMCwiaHYiOiJwYXNza2V5IiwiaWF0IjoxNzk2MDAwMDAwMDAwLCJpc3MiOiJhcGkub2RpbmdhcmQuY29tIiwia2lkIjoiZ3BrZXlfMjFmZTMxZGZhMTU0YTI2MTYyNmJmODU0MDQ2ZmQyMjciLCJwaWQiOiJncHBfMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJ2IjoiZ3Bhc3Nwb3J0LnYxIn0.n59PecQ0fMtvtQ5CX_AvapbrounxDcGgPdhcTTIF7f6gQRo6CdPIQXywt5CMuv-d0zLW3i1jR7kwM5rFDFr9AQ",
+      "request": {
+        "method": "POST",
+        "targetUri": "https://shop.example/v1/charges",
+        "headers": {
+          "content-type": "application/json",
+          "Idempotency-Key": "idem_42",
+          "Guardian-Passport": "gp1.eyJhY3QiOiJhcGkucmVxdWVzdCIsImFtdCI6eyJjdXJyZW5jeSI6IlVTRCIsInZhbHVlQ2VudHMiOjE1MDB9LCJhdWQiOiJodHRwczovL3Nob3AuZXhhbXBsZSIsImJhc2lzIjoiYXBwcm92ZWQiLCJiaW5kIjoiOWNhZmEyNzkwMGIwNWE2MDZkM2E0NTBiZWQ2ZGIwZDUxMjlkMmNiMWJhNGFmYTI1NWIzZDNjNDE5ZmFhNDU4YyIsImV4cCI6MTc5NjAwMDMwMDAwMCwiaHYiOiJwYXNza2V5IiwiaWF0IjoxNzk2MDAwMDAwMDAwLCJpc3MiOiJhcGkub2RpbmdhcmQuY29tIiwia2lkIjoiZ3BrZXlfMjFmZTMxZGZhMTU0YTI2MTYyNmJmODU0MDQ2ZmQyMjciLCJwaWQiOiJncHBfMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJ2IjoiZ3Bhc3Nwb3J0LnYxIn0.n59PecQ0fMtvtQ5CX_AvapbrounxDcGgPdhcTTIF7f6gQRo6CdPIQXywt5CMuv-d0zLW3i1jR7kwM5rFDFr9AQ",
+          "User-Agent": "agent/1.0",
+          "Content-Digest": "sha-256=:8gvH+BQx9mU4Cylu72axKluyhxalWbA9DS4+6pXLBoE=:"
+        },
+        "body": "{\"amount\":1500,\"currency\":\"usd\",\"item\":\"sku_1\"}"
+      },
+      "now": 1796000420000,
+      "expectedAmount": {
+        "valueCents": 1500,
+        "currency": "USD"
+      },
+      "expect": "EXPIRED"
+    },
+    {
+      "audience": "https://shop.example",
+      "name": "not-yet-valid",
+      "passport": "gp1.eyJhY3QiOiJhcGkucmVxdWVzdCIsImFtdCI6eyJjdXJyZW5jeSI6IlVTRCIsInZhbHVlQ2VudHMiOjE1MDB9LCJhdWQiOiJodHRwczovL3Nob3AuZXhhbXBsZSIsImJhc2lzIjoiYXBwcm92ZWQiLCJiaW5kIjoiOWNhZmEyNzkwMGIwNWE2MDZkM2E0NTBiZWQ2ZGIwZDUxMjlkMmNiMWJhNGFmYTI1NWIzZDNjNDE5ZmFhNDU4YyIsImV4cCI6MTc5NjAwMDMwMDAwMCwiaHYiOiJwYXNza2V5IiwiaWF0IjoxNzk2MDAwMDAwMDAwLCJpc3MiOiJhcGkub2RpbmdhcmQuY29tIiwia2lkIjoiZ3BrZXlfMjFmZTMxZGZhMTU0YTI2MTYyNmJmODU0MDQ2ZmQyMjciLCJwaWQiOiJncHBfMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJ2IjoiZ3Bhc3Nwb3J0LnYxIn0.n59PecQ0fMtvtQ5CX_AvapbrounxDcGgPdhcTTIF7f6gQRo6CdPIQXywt5CMuv-d0zLW3i1jR7kwM5rFDFr9AQ",
+      "request": {
+        "method": "POST",
+        "targetUri": "https://shop.example/v1/charges",
+        "headers": {
+          "content-type": "application/json",
+          "Idempotency-Key": "idem_42",
+          "Guardian-Passport": "gp1.eyJhY3QiOiJhcGkucmVxdWVzdCIsImFtdCI6eyJjdXJyZW5jeSI6IlVTRCIsInZhbHVlQ2VudHMiOjE1MDB9LCJhdWQiOiJodHRwczovL3Nob3AuZXhhbXBsZSIsImJhc2lzIjoiYXBwcm92ZWQiLCJiaW5kIjoiOWNhZmEyNzkwMGIwNWE2MDZkM2E0NTBiZWQ2ZGIwZDUxMjlkMmNiMWJhNGFmYTI1NWIzZDNjNDE5ZmFhNDU4YyIsImV4cCI6MTc5NjAwMDMwMDAwMCwiaHYiOiJwYXNza2V5IiwiaWF0IjoxNzk2MDAwMDAwMDAwLCJpc3MiOiJhcGkub2RpbmdhcmQuY29tIiwia2lkIjoiZ3BrZXlfMjFmZTMxZGZhMTU0YTI2MTYyNmJmODU0MDQ2ZmQyMjciLCJwaWQiOiJncHBfMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJ2IjoiZ3Bhc3Nwb3J0LnYxIn0.n59PecQ0fMtvtQ5CX_AvapbrounxDcGgPdhcTTIF7f6gQRo6CdPIQXywt5CMuv-d0zLW3i1jR7kwM5rFDFr9AQ",
+          "User-Agent": "agent/1.0",
+          "Content-Digest": "sha-256=:8gvH+BQx9mU4Cylu72axKluyhxalWbA9DS4+6pXLBoE=:"
+        },
+        "body": "{\"amount\":1500,\"currency\":\"usd\",\"item\":\"sku_1\"}"
+      },
+      "now": 1795999880000,
+      "expectedAmount": {
+        "valueCents": 1500,
+        "currency": "USD"
+      },
+      "expect": "NOT_YET_VALID"
+    },
+    {
+      "audience": "https://shop.example",
+      "name": "changed-body",
+      "passport": "gp1.eyJhY3QiOiJhcGkucmVxdWVzdCIsImFtdCI6eyJjdXJyZW5jeSI6IlVTRCIsInZhbHVlQ2VudHMiOjE1MDB9LCJhdWQiOiJodHRwczovL3Nob3AuZXhhbXBsZSIsImJhc2lzIjoiYXBwcm92ZWQiLCJiaW5kIjoiOWNhZmEyNzkwMGIwNWE2MDZkM2E0NTBiZWQ2ZGIwZDUxMjlkMmNiMWJhNGFmYTI1NWIzZDNjNDE5ZmFhNDU4YyIsImV4cCI6MTc5NjAwMDMwMDAwMCwiaHYiOiJwYXNza2V5IiwiaWF0IjoxNzk2MDAwMDAwMDAwLCJpc3MiOiJhcGkub2RpbmdhcmQuY29tIiwia2lkIjoiZ3BrZXlfMjFmZTMxZGZhMTU0YTI2MTYyNmJmODU0MDQ2ZmQyMjciLCJwaWQiOiJncHBfMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJ2IjoiZ3Bhc3Nwb3J0LnYxIn0.n59PecQ0fMtvtQ5CX_AvapbrounxDcGgPdhcTTIF7f6gQRo6CdPIQXywt5CMuv-d0zLW3i1jR7kwM5rFDFr9AQ",
+      "request": {
+        "method": "POST",
+        "targetUri": "https://shop.example/v1/charges",
+        "headers": {
+          "content-type": "application/json",
+          "Idempotency-Key": "idem_42",
+          "Guardian-Passport": "gp1.eyJhY3QiOiJhcGkucmVxdWVzdCIsImFtdCI6eyJjdXJyZW5jeSI6IlVTRCIsInZhbHVlQ2VudHMiOjE1MDB9LCJhdWQiOiJodHRwczovL3Nob3AuZXhhbXBsZSIsImJhc2lzIjoiYXBwcm92ZWQiLCJiaW5kIjoiOWNhZmEyNzkwMGIwNWE2MDZkM2E0NTBiZWQ2ZGIwZDUxMjlkMmNiMWJhNGFmYTI1NWIzZDNjNDE5ZmFhNDU4YyIsImV4cCI6MTc5NjAwMDMwMDAwMCwiaHYiOiJwYXNza2V5IiwiaWF0IjoxNzk2MDAwMDAwMDAwLCJpc3MiOiJhcGkub2RpbmdhcmQuY29tIiwia2lkIjoiZ3BrZXlfMjFmZTMxZGZhMTU0YTI2MTYyNmJmODU0MDQ2ZmQyMjciLCJwaWQiOiJncHBfMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJ2IjoiZ3Bhc3Nwb3J0LnYxIn0.n59PecQ0fMtvtQ5CX_AvapbrounxDcGgPdhcTTIF7f6gQRo6CdPIQXywt5CMuv-d0zLW3i1jR7kwM5rFDFr9AQ",
+          "User-Agent": "agent/1.0",
+          "Content-Digest": "sha-256=:vUaVGhYPcDvCX5nR6GnUVMO42yMYl5RMtIbq5MNZcxA=:"
+        },
+        "body": "{\"amount\":15000,\"currency\":\"usd\",\"item\":\"sku_1\"}"
+      },
+      "now": 1796000060000,
+      "expectedAmount": {
+        "valueCents": 1500,
+        "currency": "USD"
+      },
+      "expect": "REQUEST_MISMATCH"
+    },
+    {
+      "audience": "https://shop.example",
+      "name": "content-digest-disagrees",
+      "passport": "gp1.eyJhY3QiOiJhcGkucmVxdWVzdCIsImFtdCI6eyJjdXJyZW5jeSI6IlVTRCIsInZhbHVlQ2VudHMiOjE1MDB9LCJhdWQiOiJodHRwczovL3Nob3AuZXhhbXBsZSIsImJhc2lzIjoiYXBwcm92ZWQiLCJiaW5kIjoiOWNhZmEyNzkwMGIwNWE2MDZkM2E0NTBiZWQ2ZGIwZDUxMjlkMmNiMWJhNGFmYTI1NWIzZDNjNDE5ZmFhNDU4YyIsImV4cCI6MTc5NjAwMDMwMDAwMCwiaHYiOiJwYXNza2V5IiwiaWF0IjoxNzk2MDAwMDAwMDAwLCJpc3MiOiJhcGkub2RpbmdhcmQuY29tIiwia2lkIjoiZ3BrZXlfMjFmZTMxZGZhMTU0YTI2MTYyNmJmODU0MDQ2ZmQyMjciLCJwaWQiOiJncHBfMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJ2IjoiZ3Bhc3Nwb3J0LnYxIn0.n59PecQ0fMtvtQ5CX_AvapbrounxDcGgPdhcTTIF7f6gQRo6CdPIQXywt5CMuv-d0zLW3i1jR7kwM5rFDFr9AQ",
+      "request": {
+        "method": "POST",
+        "targetUri": "https://shop.example/v1/charges",
+        "headers": {
+          "content-type": "application/json",
+          "Idempotency-Key": "idem_42",
+          "Guardian-Passport": "gp1.eyJhY3QiOiJhcGkucmVxdWVzdCIsImFtdCI6eyJjdXJyZW5jeSI6IlVTRCIsInZhbHVlQ2VudHMiOjE1MDB9LCJhdWQiOiJodHRwczovL3Nob3AuZXhhbXBsZSIsImJhc2lzIjoiYXBwcm92ZWQiLCJiaW5kIjoiOWNhZmEyNzkwMGIwNWE2MDZkM2E0NTBiZWQ2ZGIwZDUxMjlkMmNiMWJhNGFmYTI1NWIzZDNjNDE5ZmFhNDU4YyIsImV4cCI6MTc5NjAwMDMwMDAwMCwiaHYiOiJwYXNza2V5IiwiaWF0IjoxNzk2MDAwMDAwMDAwLCJpc3MiOiJhcGkub2RpbmdhcmQuY29tIiwia2lkIjoiZ3BrZXlfMjFmZTMxZGZhMTU0YTI2MTYyNmJmODU0MDQ2ZmQyMjciLCJwaWQiOiJncHBfMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJ2IjoiZ3Bhc3Nwb3J0LnYxIn0.n59PecQ0fMtvtQ5CX_AvapbrounxDcGgPdhcTTIF7f6gQRo6CdPIQXywt5CMuv-d0zLW3i1jR7kwM5rFDFr9AQ",
+          "User-Agent": "agent/1.0",
+          "Content-Digest": "sha-256=:8gvH+BQx9mU4Cylu72axKluyhxalWbA9DS4+6pXLBoE=:"
+        },
+        "body": "{\"amount\":1500,\"currency\":\"usd\",\"item\":\"sku_2\"}"
+      },
+      "now": 1796000060000,
+      "expectedAmount": {
+        "valueCents": 1500,
+        "currency": "USD"
+      },
+      "expect": "REQUEST_MISMATCH"
+    },
+    {
+      "audience": "https://shop.example",
+      "name": "changed-url",
+      "passport": "gp1.eyJhY3QiOiJhcGkucmVxdWVzdCIsImFtdCI6eyJjdXJyZW5jeSI6IlVTRCIsInZhbHVlQ2VudHMiOjE1MDB9LCJhdWQiOiJodHRwczovL3Nob3AuZXhhbXBsZSIsImJhc2lzIjoiYXBwcm92ZWQiLCJiaW5kIjoiOWNhZmEyNzkwMGIwNWE2MDZkM2E0NTBiZWQ2ZGIwZDUxMjlkMmNiMWJhNGFmYTI1NWIzZDNjNDE5ZmFhNDU4YyIsImV4cCI6MTc5NjAwMDMwMDAwMCwiaHYiOiJwYXNza2V5IiwiaWF0IjoxNzk2MDAwMDAwMDAwLCJpc3MiOiJhcGkub2RpbmdhcmQuY29tIiwia2lkIjoiZ3BrZXlfMjFmZTMxZGZhMTU0YTI2MTYyNmJmODU0MDQ2ZmQyMjciLCJwaWQiOiJncHBfMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJ2IjoiZ3Bhc3Nwb3J0LnYxIn0.n59PecQ0fMtvtQ5CX_AvapbrounxDcGgPdhcTTIF7f6gQRo6CdPIQXywt5CMuv-d0zLW3i1jR7kwM5rFDFr9AQ",
+      "request": {
+        "method": "POST",
+        "targetUri": "https://shop.example/v1/refunds",
+        "headers": {
+          "content-type": "application/json",
+          "Idempotency-Key": "idem_42",
+          "Guardian-Passport": "gp1.eyJhY3QiOiJhcGkucmVxdWVzdCIsImFtdCI6eyJjdXJyZW5jeSI6IlVTRCIsInZhbHVlQ2VudHMiOjE1MDB9LCJhdWQiOiJodHRwczovL3Nob3AuZXhhbXBsZSIsImJhc2lzIjoiYXBwcm92ZWQiLCJiaW5kIjoiOWNhZmEyNzkwMGIwNWE2MDZkM2E0NTBiZWQ2ZGIwZDUxMjlkMmNiMWJhNGFmYTI1NWIzZDNjNDE5ZmFhNDU4YyIsImV4cCI6MTc5NjAwMDMwMDAwMCwiaHYiOiJwYXNza2V5IiwiaWF0IjoxNzk2MDAwMDAwMDAwLCJpc3MiOiJhcGkub2RpbmdhcmQuY29tIiwia2lkIjoiZ3BrZXlfMjFmZTMxZGZhMTU0YTI2MTYyNmJmODU0MDQ2ZmQyMjciLCJwaWQiOiJncHBfMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJ2IjoiZ3Bhc3Nwb3J0LnYxIn0.n59PecQ0fMtvtQ5CX_AvapbrounxDcGgPdhcTTIF7f6gQRo6CdPIQXywt5CMuv-d0zLW3i1jR7kwM5rFDFr9AQ",
+          "User-Agent": "agent/1.0",
+          "Content-Digest": "sha-256=:8gvH+BQx9mU4Cylu72axKluyhxalWbA9DS4+6pXLBoE=:"
+        },
+        "body": "{\"amount\":1500,\"currency\":\"usd\",\"item\":\"sku_1\"}"
+      },
+      "now": 1796000060000,
+      "expectedAmount": {
+        "valueCents": 1500,
+        "currency": "USD"
+      },
+      "expect": "REQUEST_MISMATCH"
+    },
+    {
+      "audience": "https://shop.example",
+      "name": "changed-method",
+      "passport": "gp1.eyJhY3QiOiJhcGkucmVxdWVzdCIsImF1ZCI6Imh0dHBzOi8vc2hvcC5leGFtcGxlIiwiYmFzaXMiOiJzdGFuZGluZyIsImJpbmQiOiI2ZmUwZDE5ZDQ0NTJmMmIzYTIyYzRhNWUyZGY2ZWZmMzFhZGVkMWNlMmI3NGQxMzYzOGMwYzFmYTRmM2NkYzg5IiwiZXhwIjoxNzk2MDAwMzAwMDAwLCJodiI6InNlc3Npb24iLCJpYXQiOjE3OTYwMDAwMDAwMDAsImlzcyI6ImFwaS5vZGluZ2FyZC5jb20iLCJraWQiOiJncGtleV8yMWZlMzFkZmExNTRhMjYxNjI2YmY4NTQwNDZmZDIyNyIsInBpZCI6ImdwcF8wMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsInYiOiJncGFzc3BvcnQudjEifQ.uhRRFBkMQNqgBL3GYU59jvs2UjD4WMWH9rzBq6HfzHFPBKsYT4mrpWLi2xKCzrfq9W3b_Zpi-FNWIQFylIFYAg",
+      "request": {
+        "method": "DELETE",
+        "targetUri": "https://shop.example/v1/orders/42",
+        "headers": {
+          "accept": "application/json",
+          "Guardian-Passport": "gp1.eyJhY3QiOiJhcGkucmVxdWVzdCIsImF1ZCI6Imh0dHBzOi8vc2hvcC5leGFtcGxlIiwiYmFzaXMiOiJzdGFuZGluZyIsImJpbmQiOiI2ZmUwZDE5ZDQ0NTJmMmIzYTIyYzRhNWUyZGY2ZWZmMzFhZGVkMWNlMmI3NGQxMzYzOGMwYzFmYTRmM2NkYzg5IiwiZXhwIjoxNzk2MDAwMzAwMDAwLCJodiI6InNlc3Npb24iLCJpYXQiOjE3OTYwMDAwMDAwMDAsImlzcyI6ImFwaS5vZGluZ2FyZC5jb20iLCJraWQiOiJncGtleV8yMWZlMzFkZmExNTRhMjYxNjI2YmY4NTQwNDZmZDIyNyIsInBpZCI6ImdwcF8wMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsInYiOiJncGFzc3BvcnQudjEifQ.uhRRFBkMQNqgBL3GYU59jvs2UjD4WMWH9rzBq6HfzHFPBKsYT4mrpWLi2xKCzrfq9W3b_Zpi-FNWIQFylIFYAg",
+          "User-Agent": "agent/1.0"
+        }
+      },
+      "now": 1796000060000,
+      "expect": "REQUEST_MISMATCH"
+    },
+    {
+      "audience": "https://shop.example",
+      "name": "added-header",
+      "passport": "gp1.eyJhY3QiOiJhcGkucmVxdWVzdCIsImF1ZCI6Imh0dHBzOi8vc2hvcC5leGFtcGxlIiwiYmFzaXMiOiJzdGFuZGluZyIsImJpbmQiOiI2ZmUwZDE5ZDQ0NTJmMmIzYTIyYzRhNWUyZGY2ZWZmMzFhZGVkMWNlMmI3NGQxMzYzOGMwYzFmYTRmM2NkYzg5IiwiZXhwIjoxNzk2MDAwMzAwMDAwLCJodiI6InNlc3Npb24iLCJpYXQiOjE3OTYwMDAwMDAwMDAsImlzcyI6ImFwaS5vZGluZ2FyZC5jb20iLCJraWQiOiJncGtleV8yMWZlMzFkZmExNTRhMjYxNjI2YmY4NTQwNDZmZDIyNyIsInBpZCI6ImdwcF8wMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsInYiOiJncGFzc3BvcnQudjEifQ.uhRRFBkMQNqgBL3GYU59jvs2UjD4WMWH9rzBq6HfzHFPBKsYT4mrpWLi2xKCzrfq9W3b_Zpi-FNWIQFylIFYAg",
+      "request": {
+        "method": "GET",
+        "targetUri": "https://shop.example/v1/orders/42",
+        "headers": {
+          "accept": "application/json",
+          "Guardian-Passport": "gp1.eyJhY3QiOiJhcGkucmVxdWVzdCIsImF1ZCI6Imh0dHBzOi8vc2hvcC5leGFtcGxlIiwiYmFzaXMiOiJzdGFuZGluZyIsImJpbmQiOiI2ZmUwZDE5ZDQ0NTJmMmIzYTIyYzRhNWUyZGY2ZWZmMzFhZGVkMWNlMmI3NGQxMzYzOGMwYzFmYTRmM2NkYzg5IiwiZXhwIjoxNzk2MDAwMzAwMDAwLCJodiI6InNlc3Npb24iLCJpYXQiOjE3OTYwMDAwMDAwMDAsImlzcyI6ImFwaS5vZGluZ2FyZC5jb20iLCJraWQiOiJncGtleV8yMWZlMzFkZmExNTRhMjYxNjI2YmY4NTQwNDZmZDIyNyIsInBpZCI6ImdwcF8wMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsInYiOiJncGFzc3BvcnQudjEifQ.uhRRFBkMQNqgBL3GYU59jvs2UjD4WMWH9rzBq6HfzHFPBKsYT4mrpWLi2xKCzrfq9W3b_Zpi-FNWIQFylIFYAg",
+          "User-Agent": "agent/1.0",
+          "X-Recipient": "acct_evil"
+        }
+      },
+      "now": 1796000060000,
+      "expect": "REQUEST_MISMATCH"
+    },
+    {
+      "audience": "https://shop.example",
+      "name": "listed-headers-ignore-transport-additions",
+      "passport": "gp1.eyJhY3QiOiJhcGkucmVxdWVzdCIsImF1ZCI6Imh0dHBzOi8vc2hvcC5leGFtcGxlIiwiYmFzaXMiOiJzdGFuZGluZyIsImJpbmQiOiI2ZmUwZDE5ZDQ0NTJmMmIzYTIyYzRhNWUyZGY2ZWZmMzFhZGVkMWNlMmI3NGQxMzYzOGMwYzFmYTRmM2NkYzg5IiwiZXhwIjoxNzk2MDAwMzAwMDAwLCJodiI6InNlc3Npb24iLCJpYXQiOjE3OTYwMDAwMDAwMDAsImlzcyI6ImFwaS5vZGluZ2FyZC5jb20iLCJraWQiOiJncGtleV8yMWZlMzFkZmExNTRhMjYxNjI2YmY4NTQwNDZmZDIyNyIsInBpZCI6ImdwcF8wMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsInYiOiJncGFzc3BvcnQudjEifQ.uhRRFBkMQNqgBL3GYU59jvs2UjD4WMWH9rzBq6HfzHFPBKsYT4mrpWLi2xKCzrfq9W3b_Zpi-FNWIQFylIFYAg",
+      "request": {
+        "method": "GET",
+        "targetUri": "https://shop.example/v1/orders/42",
+        "headers": {
+          "accept": "application/json",
+          "Guardian-Passport": "gp1.eyJhY3QiOiJhcGkucmVxdWVzdCIsImF1ZCI6Imh0dHBzOi8vc2hvcC5leGFtcGxlIiwiYmFzaXMiOiJzdGFuZGluZyIsImJpbmQiOiI2ZmUwZDE5ZDQ0NTJmMmIzYTIyYzRhNWUyZGY2ZWZmMzFhZGVkMWNlMmI3NGQxMzYzOGMwYzFmYTRmM2NkYzg5IiwiZXhwIjoxNzk2MDAwMzAwMDAwLCJodiI6InNlc3Npb24iLCJpYXQiOjE3OTYwMDAwMDAwMDAsImlzcyI6ImFwaS5vZGluZ2FyZC5jb20iLCJraWQiOiJncGtleV8yMWZlMzFkZmExNTRhMjYxNjI2YmY4NTQwNDZmZDIyNyIsInBpZCI6ImdwcF8wMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsInYiOiJncGFzc3BvcnQudjEifQ.uhRRFBkMQNqgBL3GYU59jvs2UjD4WMWH9rzBq6HfzHFPBKsYT4mrpWLi2xKCzrfq9W3b_Zpi-FNWIQFylIFYAg",
+          "User-Agent": "agent/1.0",
+          "Guardian-Passport-Headers": "accept",
+          "Accept-Language": "*",
+          "Sec-Fetch-Mode": "cors"
+        }
+      },
+      "now": 1796000060000,
+      "expect": "ok"
+    },
+    {
+      "audience": "https://shop.example",
+      "name": "listed-headers-pay-ok",
+      "passport": "gp1.eyJhY3QiOiJhcGkucmVxdWVzdCIsImFtdCI6eyJjdXJyZW5jeSI6IlVTRCIsInZhbHVlQ2VudHMiOjE1MDB9LCJhdWQiOiJodHRwczovL3Nob3AuZXhhbXBsZSIsImJhc2lzIjoiYXBwcm92ZWQiLCJiaW5kIjoiOWNhZmEyNzkwMGIwNWE2MDZkM2E0NTBiZWQ2ZGIwZDUxMjlkMmNiMWJhNGFmYTI1NWIzZDNjNDE5ZmFhNDU4YyIsImV4cCI6MTc5NjAwMDMwMDAwMCwiaHYiOiJwYXNza2V5IiwiaWF0IjoxNzk2MDAwMDAwMDAwLCJpc3MiOiJhcGkub2RpbmdhcmQuY29tIiwia2lkIjoiZ3BrZXlfMjFmZTMxZGZhMTU0YTI2MTYyNmJmODU0MDQ2ZmQyMjciLCJwaWQiOiJncHBfMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJ2IjoiZ3Bhc3Nwb3J0LnYxIn0.n59PecQ0fMtvtQ5CX_AvapbrounxDcGgPdhcTTIF7f6gQRo6CdPIQXywt5CMuv-d0zLW3i1jR7kwM5rFDFr9AQ",
+      "request": {
+        "method": "POST",
+        "targetUri": "https://shop.example/v1/charges",
+        "headers": {
+          "content-type": "application/json",
+          "Idempotency-Key": "idem_42",
+          "Guardian-Passport": "gp1.eyJhY3QiOiJhcGkucmVxdWVzdCIsImFtdCI6eyJjdXJyZW5jeSI6IlVTRCIsInZhbHVlQ2VudHMiOjE1MDB9LCJhdWQiOiJodHRwczovL3Nob3AuZXhhbXBsZSIsImJhc2lzIjoiYXBwcm92ZWQiLCJiaW5kIjoiOWNhZmEyNzkwMGIwNWE2MDZkM2E0NTBiZWQ2ZGIwZDUxMjlkMmNiMWJhNGFmYTI1NWIzZDNjNDE5ZmFhNDU4YyIsImV4cCI6MTc5NjAwMDMwMDAwMCwiaHYiOiJwYXNza2V5IiwiaWF0IjoxNzk2MDAwMDAwMDAwLCJpc3MiOiJhcGkub2RpbmdhcmQuY29tIiwia2lkIjoiZ3BrZXlfMjFmZTMxZGZhMTU0YTI2MTYyNmJmODU0MDQ2ZmQyMjciLCJwaWQiOiJncHBfMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJ2IjoiZ3Bhc3Nwb3J0LnYxIn0.n59PecQ0fMtvtQ5CX_AvapbrounxDcGgPdhcTTIF7f6gQRo6CdPIQXywt5CMuv-d0zLW3i1jR7kwM5rFDFr9AQ",
+          "User-Agent": "agent/1.0",
+          "Content-Digest": "sha-256=:8gvH+BQx9mU4Cylu72axKluyhxalWbA9DS4+6pXLBoE=:",
+          "Guardian-Passport-Headers": "content-type, idempotency-key",
+          "Accept-Language": "*"
+        },
+        "body": "{\"amount\":1500,\"currency\":\"usd\",\"item\":\"sku_1\"}"
+      },
+      "now": 1796000060000,
+      "expectedAmount": {
+        "valueCents": 1500,
+        "currency": "USD"
+      },
+      "expect": "ok"
+    },
+    {
+      "audience": "https://shop.example",
+      "name": "listed-headers-fetch-default-content-type",
+      "passport": "gp1.eyJhY3QiOiJhcGkucmVxdWVzdCIsImF1ZCI6Imh0dHBzOi8vc2hvcC5leGFtcGxlIiwiYmFzaXMiOiJhcHByb3ZlZCIsImJpbmQiOiJhN2Q3Y2VhYWE0NjlhNTczMjY5YTU3MTY2ZDBkM2UwNGIyMGUyMDViMTdhYjVhYWU0Nzg3NWFhYzQ5ZWJhMTY1IiwiZXhwIjoxNzk2MDAwMzAwMDAwLCJodiI6InBhc3NrZXkiLCJpYXQiOjE3OTYwMDAwMDAwMDAsImlzcyI6ImFwaS5vZGluZ2FyZC5jb20iLCJraWQiOiJncGtleV8yMWZlMzFkZmExNTRhMjYxNjI2YmY4NTQwNDZmZDIyNyIsInBpZCI6ImdwcF8wMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsInYiOiJncGFzc3BvcnQudjEifQ.ByUjcKlUYcjw6WqAVH3vNJqfZI4xyjs4RVQ-FDqDWAifg8qTdHRq7X4Naz7rtaKkLfReEiL6fI0kgM0p5R0PBQ",
+      "request": {
+        "method": "POST",
+        "targetUri": "https://shop.example/v1/notes",
+        "headers": {
+          "accept": "application/json",
+          "Guardian-Passport": "gp1.eyJhY3QiOiJhcGkucmVxdWVzdCIsImF1ZCI6Imh0dHBzOi8vc2hvcC5leGFtcGxlIiwiYmFzaXMiOiJhcHByb3ZlZCIsImJpbmQiOiJhN2Q3Y2VhYWE0NjlhNTczMjY5YTU3MTY2ZDBkM2UwNGIyMGUyMDViMTdhYjVhYWU0Nzg3NWFhYzQ5ZWJhMTY1IiwiZXhwIjoxNzk2MDAwMzAwMDAwLCJodiI6InBhc3NrZXkiLCJpYXQiOjE3OTYwMDAwMDAwMDAsImlzcyI6ImFwaS5vZGluZ2FyZC5jb20iLCJraWQiOiJncGtleV8yMWZlMzFkZmExNTRhMjYxNjI2YmY4NTQwNDZmZDIyNyIsInBpZCI6ImdwcF8wMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsInYiOiJncGFzc3BvcnQudjEifQ.ByUjcKlUYcjw6WqAVH3vNJqfZI4xyjs4RVQ-FDqDWAifg8qTdHRq7X4Naz7rtaKkLfReEiL6fI0kgM0p5R0PBQ",
+          "User-Agent": "agent/1.0",
+          "Content-Digest": "sha-256=:LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ=:",
+          "Guardian-Passport-Headers": "accept",
+          "Content-Type": "text/plain;charset=UTF-8"
+        },
+        "body": "hello"
+      },
+      "now": 1796000060000,
+      "expect": "ok"
+    },
+    {
+      "audience": "https://shop.example",
+      "name": "listed-headers-default-content-type-without-body",
+      "passport": "gp1.eyJhY3QiOiJhcGkucmVxdWVzdCIsImF1ZCI6Imh0dHBzOi8vc2hvcC5leGFtcGxlIiwiYmFzaXMiOiJzdGFuZGluZyIsImJpbmQiOiI2ZmUwZDE5ZDQ0NTJmMmIzYTIyYzRhNWUyZGY2ZWZmMzFhZGVkMWNlMmI3NGQxMzYzOGMwYzFmYTRmM2NkYzg5IiwiZXhwIjoxNzk2MDAwMzAwMDAwLCJodiI6InNlc3Npb24iLCJpYXQiOjE3OTYwMDAwMDAwMDAsImlzcyI6ImFwaS5vZGluZ2FyZC5jb20iLCJraWQiOiJncGtleV8yMWZlMzFkZmExNTRhMjYxNjI2YmY4NTQwNDZmZDIyNyIsInBpZCI6ImdwcF8wMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsInYiOiJncGFzc3BvcnQudjEifQ.uhRRFBkMQNqgBL3GYU59jvs2UjD4WMWH9rzBq6HfzHFPBKsYT4mrpWLi2xKCzrfq9W3b_Zpi-FNWIQFylIFYAg",
+      "request": {
+        "method": "GET",
+        "targetUri": "https://shop.example/v1/orders/42",
+        "headers": {
+          "accept": "application/json",
+          "Guardian-Passport": "gp1.eyJhY3QiOiJhcGkucmVxdWVzdCIsImF1ZCI6Imh0dHBzOi8vc2hvcC5leGFtcGxlIiwiYmFzaXMiOiJzdGFuZGluZyIsImJpbmQiOiI2ZmUwZDE5ZDQ0NTJmMmIzYTIyYzRhNWUyZGY2ZWZmMzFhZGVkMWNlMmI3NGQxMzYzOGMwYzFmYTRmM2NkYzg5IiwiZXhwIjoxNzk2MDAwMzAwMDAwLCJodiI6InNlc3Npb24iLCJpYXQiOjE3OTYwMDAwMDAwMDAsImlzcyI6ImFwaS5vZGluZ2FyZC5jb20iLCJraWQiOiJncGtleV8yMWZlMzFkZmExNTRhMjYxNjI2YmY4NTQwNDZmZDIyNyIsInBpZCI6ImdwcF8wMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsInYiOiJncGFzc3BvcnQudjEifQ.uhRRFBkMQNqgBL3GYU59jvs2UjD4WMWH9rzBq6HfzHFPBKsYT4mrpWLi2xKCzrfq9W3b_Zpi-FNWIQFylIFYAg",
+          "User-Agent": "agent/1.0",
+          "Guardian-Passport-Headers": "accept",
+          "Content-Type": "text/plain;charset=UTF-8"
+        }
+      },
+      "now": 1796000060000,
+      "expect": "REQUEST_MISMATCH"
+    },
+    {
+      "audience": "https://shop.example",
+      "name": "receiver-credentials-unbound",
+      "passport": "gp1.eyJhY3QiOiJhcGkucmVxdWVzdCIsImF1ZCI6Imh0dHBzOi8vc2hvcC5leGFtcGxlIiwiYmFzaXMiOiJzdGFuZGluZyIsImJpbmQiOiI2ZmUwZDE5ZDQ0NTJmMmIzYTIyYzRhNWUyZGY2ZWZmMzFhZGVkMWNlMmI3NGQxMzYzOGMwYzFmYTRmM2NkYzg5IiwiZXhwIjoxNzk2MDAwMzAwMDAwLCJodiI6InNlc3Npb24iLCJpYXQiOjE3OTYwMDAwMDAwMDAsImlzcyI6ImFwaS5vZGluZ2FyZC5jb20iLCJraWQiOiJncGtleV8yMWZlMzFkZmExNTRhMjYxNjI2YmY4NTQwNDZmZDIyNyIsInBpZCI6ImdwcF8wMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsInYiOiJncGFzc3BvcnQudjEifQ.uhRRFBkMQNqgBL3GYU59jvs2UjD4WMWH9rzBq6HfzHFPBKsYT4mrpWLi2xKCzrfq9W3b_Zpi-FNWIQFylIFYAg",
+      "request": {
+        "method": "GET",
+        "targetUri": "https://shop.example/v1/orders/42",
+        "headers": {
+          "accept": "application/json",
+          "Guardian-Passport": "gp1.eyJhY3QiOiJhcGkucmVxdWVzdCIsImF1ZCI6Imh0dHBzOi8vc2hvcC5leGFtcGxlIiwiYmFzaXMiOiJzdGFuZGluZyIsImJpbmQiOiI2ZmUwZDE5ZDQ0NTJmMmIzYTIyYzRhNWUyZGY2ZWZmMzFhZGVkMWNlMmI3NGQxMzYzOGMwYzFmYTRmM2NkYzg5IiwiZXhwIjoxNzk2MDAwMzAwMDAwLCJodiI6InNlc3Npb24iLCJpYXQiOjE3OTYwMDAwMDAwMDAsImlzcyI6ImFwaS5vZGluZ2FyZC5jb20iLCJraWQiOiJncGtleV8yMWZlMzFkZmExNTRhMjYxNjI2YmY4NTQwNDZmZDIyNyIsInBpZCI6ImdwcF8wMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsInYiOiJncGFzc3BvcnQudjEifQ.uhRRFBkMQNqgBL3GYU59jvs2UjD4WMWH9rzBq6HfzHFPBKsYT4mrpWLi2xKCzrfq9W3b_Zpi-FNWIQFylIFYAg",
+          "User-Agent": "agent/1.0",
+          "Guardian-Passport-Headers": "accept",
+          "Authorization": "Bearer receiver-api-key",
+          "Cookie": "session=1"
+        }
+      },
+      "now": 1796000060000,
+      "expect": "ok"
+    },
+    {
+      "audience": "https://shop.example",
+      "name": "listed-headers-unlisted-content-type",
+      "passport": "gp1.eyJhY3QiOiJhcGkucmVxdWVzdCIsImF1ZCI6Imh0dHBzOi8vc2hvcC5leGFtcGxlIiwiYmFzaXMiOiJzdGFuZGluZyIsImJpbmQiOiI2ZmUwZDE5ZDQ0NTJmMmIzYTIyYzRhNWUyZGY2ZWZmMzFhZGVkMWNlMmI3NGQxMzYzOGMwYzFmYTRmM2NkYzg5IiwiZXhwIjoxNzk2MDAwMzAwMDAwLCJodiI6InNlc3Npb24iLCJpYXQiOjE3OTYwMDAwMDAwMDAsImlzcyI6ImFwaS5vZGluZ2FyZC5jb20iLCJraWQiOiJncGtleV8yMWZlMzFkZmExNTRhMjYxNjI2YmY4NTQwNDZmZDIyNyIsInBpZCI6ImdwcF8wMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsInYiOiJncGFzc3BvcnQudjEifQ.uhRRFBkMQNqgBL3GYU59jvs2UjD4WMWH9rzBq6HfzHFPBKsYT4mrpWLi2xKCzrfq9W3b_Zpi-FNWIQFylIFYAg",
+      "request": {
+        "method": "GET",
+        "targetUri": "https://shop.example/v1/orders/42",
+        "headers": {
+          "accept": "application/json",
+          "Guardian-Passport": "gp1.eyJhY3QiOiJhcGkucmVxdWVzdCIsImF1ZCI6Imh0dHBzOi8vc2hvcC5leGFtcGxlIiwiYmFzaXMiOiJzdGFuZGluZyIsImJpbmQiOiI2ZmUwZDE5ZDQ0NTJmMmIzYTIyYzRhNWUyZGY2ZWZmMzFhZGVkMWNlMmI3NGQxMzYzOGMwYzFmYTRmM2NkYzg5IiwiZXhwIjoxNzk2MDAwMzAwMDAwLCJodiI6InNlc3Npb24iLCJpYXQiOjE3OTYwMDAwMDAwMDAsImlzcyI6ImFwaS5vZGluZ2FyZC5jb20iLCJraWQiOiJncGtleV8yMWZlMzFkZmExNTRhMjYxNjI2YmY4NTQwNDZmZDIyNyIsInBpZCI6ImdwcF8wMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsInYiOiJncGFzc3BvcnQudjEifQ.uhRRFBkMQNqgBL3GYU59jvs2UjD4WMWH9rzBq6HfzHFPBKsYT4mrpWLi2xKCzrfq9W3b_Zpi-FNWIQFylIFYAg",
+          "User-Agent": "agent/1.0",
+          "Guardian-Passport-Headers": "accept",
+          "Content-Type": "application/json"
+        }
+      },
+      "now": 1796000060000,
+      "expect": "REQUEST_MISMATCH"
+    },
+    {
+      "audience": "https://shop.example",
+      "name": "listed-headers-unlisted-application-header",
+      "passport": "gp1.eyJhY3QiOiJhcGkucmVxdWVzdCIsImF1ZCI6Imh0dHBzOi8vc2hvcC5leGFtcGxlIiwiYmFzaXMiOiJzdGFuZGluZyIsImJpbmQiOiI2ZmUwZDE5ZDQ0NTJmMmIzYTIyYzRhNWUyZGY2ZWZmMzFhZGVkMWNlMmI3NGQxMzYzOGMwYzFmYTRmM2NkYzg5IiwiZXhwIjoxNzk2MDAwMzAwMDAwLCJodiI6InNlc3Npb24iLCJpYXQiOjE3OTYwMDAwMDAwMDAsImlzcyI6ImFwaS5vZGluZ2FyZC5jb20iLCJraWQiOiJncGtleV8yMWZlMzFkZmExNTRhMjYxNjI2YmY4NTQwNDZmZDIyNyIsInBpZCI6ImdwcF8wMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsInYiOiJncGFzc3BvcnQudjEifQ.uhRRFBkMQNqgBL3GYU59jvs2UjD4WMWH9rzBq6HfzHFPBKsYT4mrpWLi2xKCzrfq9W3b_Zpi-FNWIQFylIFYAg",
+      "request": {
+        "method": "GET",
+        "targetUri": "https://shop.example/v1/orders/42",
+        "headers": {
+          "accept": "application/json",
+          "Guardian-Passport": "gp1.eyJhY3QiOiJhcGkucmVxdWVzdCIsImF1ZCI6Imh0dHBzOi8vc2hvcC5leGFtcGxlIiwiYmFzaXMiOiJzdGFuZGluZyIsImJpbmQiOiI2ZmUwZDE5ZDQ0NTJmMmIzYTIyYzRhNWUyZGY2ZWZmMzFhZGVkMWNlMmI3NGQxMzYzOGMwYzFmYTRmM2NkYzg5IiwiZXhwIjoxNzk2MDAwMzAwMDAwLCJodiI6InNlc3Npb24iLCJpYXQiOjE3OTYwMDAwMDAwMDAsImlzcyI6ImFwaS5vZGluZ2FyZC5jb20iLCJraWQiOiJncGtleV8yMWZlMzFkZmExNTRhMjYxNjI2YmY4NTQwNDZmZDIyNyIsInBpZCI6ImdwcF8wMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsInYiOiJncGFzc3BvcnQudjEifQ.uhRRFBkMQNqgBL3GYU59jvs2UjD4WMWH9rzBq6HfzHFPBKsYT4mrpWLi2xKCzrfq9W3b_Zpi-FNWIQFylIFYAg",
+          "User-Agent": "agent/1.0",
+          "Guardian-Passport-Headers": "accept",
+          "X-Recipient": "acct_evil"
+        }
+      },
+      "now": 1796000060000,
+      "expect": "REQUEST_MISMATCH"
+    },
+    {
+      "audience": "https://shop.example",
+      "name": "listed-headers-drop-bound-header",
+      "passport": "gp1.eyJhY3QiOiJhcGkucmVxdWVzdCIsImF1ZCI6Imh0dHBzOi8vc2hvcC5leGFtcGxlIiwiYmFzaXMiOiJzdGFuZGluZyIsImJpbmQiOiI2ZmUwZDE5ZDQ0NTJmMmIzYTIyYzRhNWUyZGY2ZWZmMzFhZGVkMWNlMmI3NGQxMzYzOGMwYzFmYTRmM2NkYzg5IiwiZXhwIjoxNzk2MDAwMzAwMDAwLCJodiI6InNlc3Npb24iLCJpYXQiOjE3OTYwMDAwMDAwMDAsImlzcyI6ImFwaS5vZGluZ2FyZC5jb20iLCJraWQiOiJncGtleV8yMWZlMzFkZmExNTRhMjYxNjI2YmY4NTQwNDZmZDIyNyIsInBpZCI6ImdwcF8wMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsInYiOiJncGFzc3BvcnQudjEifQ.uhRRFBkMQNqgBL3GYU59jvs2UjD4WMWH9rzBq6HfzHFPBKsYT4mrpWLi2xKCzrfq9W3b_Zpi-FNWIQFylIFYAg",
+      "request": {
+        "method": "GET",
+        "targetUri": "https://shop.example/v1/orders/42",
+        "headers": {
+          "accept": "application/json",
+          "Guardian-Passport": "gp1.eyJhY3QiOiJhcGkucmVxdWVzdCIsImF1ZCI6Imh0dHBzOi8vc2hvcC5leGFtcGxlIiwiYmFzaXMiOiJzdGFuZGluZyIsImJpbmQiOiI2ZmUwZDE5ZDQ0NTJmMmIzYTIyYzRhNWUyZGY2ZWZmMzFhZGVkMWNlMmI3NGQxMzYzOGMwYzFmYTRmM2NkYzg5IiwiZXhwIjoxNzk2MDAwMzAwMDAwLCJodiI6InNlc3Npb24iLCJpYXQiOjE3OTYwMDAwMDAwMDAsImlzcyI6ImFwaS5vZGluZ2FyZC5jb20iLCJraWQiOiJncGtleV8yMWZlMzFkZmExNTRhMjYxNjI2YmY4NTQwNDZmZDIyNyIsInBpZCI6ImdwcF8wMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsInYiOiJncGFzc3BvcnQudjEifQ.uhRRFBkMQNqgBL3GYU59jvs2UjD4WMWH9rzBq6HfzHFPBKsYT4mrpWLi2xKCzrfq9W3b_Zpi-FNWIQFylIFYAg",
+          "User-Agent": "agent/1.0",
+          "Guardian-Passport-Headers": ""
+        }
+      },
+      "now": 1796000060000,
+      "expect": "REQUEST_MISMATCH"
+    },
+    {
+      "audience": "https://shop.example",
+      "name": "listed-header-missing",
+      "passport": "gp1.eyJhY3QiOiJhcGkucmVxdWVzdCIsImF1ZCI6Imh0dHBzOi8vc2hvcC5leGFtcGxlIiwiYmFzaXMiOiJzdGFuZGluZyIsImJpbmQiOiI2ZmUwZDE5ZDQ0NTJmMmIzYTIyYzRhNWUyZGY2ZWZmMzFhZGVkMWNlMmI3NGQxMzYzOGMwYzFmYTRmM2NkYzg5IiwiZXhwIjoxNzk2MDAwMzAwMDAwLCJodiI6InNlc3Npb24iLCJpYXQiOjE3OTYwMDAwMDAwMDAsImlzcyI6ImFwaS5vZGluZ2FyZC5jb20iLCJraWQiOiJncGtleV8yMWZlMzFkZmExNTRhMjYxNjI2YmY4NTQwNDZmZDIyNyIsInBpZCI6ImdwcF8wMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsInYiOiJncGFzc3BvcnQudjEifQ.uhRRFBkMQNqgBL3GYU59jvs2UjD4WMWH9rzBq6HfzHFPBKsYT4mrpWLi2xKCzrfq9W3b_Zpi-FNWIQFylIFYAg",
+      "request": {
+        "method": "GET",
+        "targetUri": "https://shop.example/v1/orders/42",
+        "headers": {
+          "accept": "application/json",
+          "Guardian-Passport": "gp1.eyJhY3QiOiJhcGkucmVxdWVzdCIsImF1ZCI6Imh0dHBzOi8vc2hvcC5leGFtcGxlIiwiYmFzaXMiOiJzdGFuZGluZyIsImJpbmQiOiI2ZmUwZDE5ZDQ0NTJmMmIzYTIyYzRhNWUyZGY2ZWZmMzFhZGVkMWNlMmI3NGQxMzYzOGMwYzFmYTRmM2NkYzg5IiwiZXhwIjoxNzk2MDAwMzAwMDAwLCJodiI6InNlc3Npb24iLCJpYXQiOjE3OTYwMDAwMDAwMDAsImlzcyI6ImFwaS5vZGluZ2FyZC5jb20iLCJraWQiOiJncGtleV8yMWZlMzFkZmExNTRhMjYxNjI2YmY4NTQwNDZmZDIyNyIsInBpZCI6ImdwcF8wMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsInYiOiJncGFzc3BvcnQudjEifQ.uhRRFBkMQNqgBL3GYU59jvs2UjD4WMWH9rzBq6HfzHFPBKsYT4mrpWLi2xKCzrfq9W3b_Zpi-FNWIQFylIFYAg",
+          "User-Agent": "agent/1.0",
+          "Guardian-Passport-Headers": "accept, x-recipient"
+        }
+      },
+      "now": 1796000060000,
+      "expect": "REQUEST_MISMATCH"
+    },
+    {
+      "audience": "https://shop.example",
+      "name": "listed-headers-malformed",
+      "passport": "gp1.eyJhY3QiOiJhcGkucmVxdWVzdCIsImF1ZCI6Imh0dHBzOi8vc2hvcC5leGFtcGxlIiwiYmFzaXMiOiJzdGFuZGluZyIsImJpbmQiOiI2ZmUwZDE5ZDQ0NTJmMmIzYTIyYzRhNWUyZGY2ZWZmMzFhZGVkMWNlMmI3NGQxMzYzOGMwYzFmYTRmM2NkYzg5IiwiZXhwIjoxNzk2MDAwMzAwMDAwLCJodiI6InNlc3Npb24iLCJpYXQiOjE3OTYwMDAwMDAwMDAsImlzcyI6ImFwaS5vZGluZ2FyZC5jb20iLCJraWQiOiJncGtleV8yMWZlMzFkZmExNTRhMjYxNjI2YmY4NTQwNDZmZDIyNyIsInBpZCI6ImdwcF8wMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsInYiOiJncGFzc3BvcnQudjEifQ.uhRRFBkMQNqgBL3GYU59jvs2UjD4WMWH9rzBq6HfzHFPBKsYT4mrpWLi2xKCzrfq9W3b_Zpi-FNWIQFylIFYAg",
+      "request": {
+        "method": "GET",
+        "targetUri": "https://shop.example/v1/orders/42",
+        "headers": {
+          "accept": "application/json",
+          "Guardian-Passport": "gp1.eyJhY3QiOiJhcGkucmVxdWVzdCIsImF1ZCI6Imh0dHBzOi8vc2hvcC5leGFtcGxlIiwiYmFzaXMiOiJzdGFuZGluZyIsImJpbmQiOiI2ZmUwZDE5ZDQ0NTJmMmIzYTIyYzRhNWUyZGY2ZWZmMzFhZGVkMWNlMmI3NGQxMzYzOGMwYzFmYTRmM2NkYzg5IiwiZXhwIjoxNzk2MDAwMzAwMDAwLCJodiI6InNlc3Npb24iLCJpYXQiOjE3OTYwMDAwMDAwMDAsImlzcyI6ImFwaS5vZGluZ2FyZC5jb20iLCJraWQiOiJncGtleV8yMWZlMzFkZmExNTRhMjYxNjI2YmY4NTQwNDZmZDIyNyIsInBpZCI6ImdwcF8wMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsInYiOiJncGFzc3BvcnQudjEifQ.uhRRFBkMQNqgBL3GYU59jvs2UjD4WMWH9rzBq6HfzHFPBKsYT4mrpWLi2xKCzrfq9W3b_Zpi-FNWIQFylIFYAg",
+          "User-Agent": "agent/1.0",
+          "Guardian-Passport-Headers": "Accept;"
+        }
+      },
+      "now": 1796000060000,
+      "expect": "REQUEST_MISMATCH"
+    },
+    {
+      "audience": "https://shop.example",
+      "name": "changed-idempotency-key",
+      "passport": "gp1.eyJhY3QiOiJhcGkucmVxdWVzdCIsImFtdCI6eyJjdXJyZW5jeSI6IlVTRCIsInZhbHVlQ2VudHMiOjE1MDB9LCJhdWQiOiJodHRwczovL3Nob3AuZXhhbXBsZSIsImJhc2lzIjoiYXBwcm92ZWQiLCJiaW5kIjoiOWNhZmEyNzkwMGIwNWE2MDZkM2E0NTBiZWQ2ZGIwZDUxMjlkMmNiMWJhNGFmYTI1NWIzZDNjNDE5ZmFhNDU4YyIsImV4cCI6MTc5NjAwMDMwMDAwMCwiaHYiOiJwYXNza2V5IiwiaWF0IjoxNzk2MDAwMDAwMDAwLCJpc3MiOiJhcGkub2RpbmdhcmQuY29tIiwia2lkIjoiZ3BrZXlfMjFmZTMxZGZhMTU0YTI2MTYyNmJmODU0MDQ2ZmQyMjciLCJwaWQiOiJncHBfMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJ2IjoiZ3Bhc3Nwb3J0LnYxIn0.n59PecQ0fMtvtQ5CX_AvapbrounxDcGgPdhcTTIF7f6gQRo6CdPIQXywt5CMuv-d0zLW3i1jR7kwM5rFDFr9AQ",
+      "request": {
+        "method": "POST",
+        "targetUri": "https://shop.example/v1/charges",
+        "headers": {
+          "content-type": "application/json",
+          "Idempotency-Key": "idem_43",
+          "Guardian-Passport": "gp1.eyJhY3QiOiJhcGkucmVxdWVzdCIsImFtdCI6eyJjdXJyZW5jeSI6IlVTRCIsInZhbHVlQ2VudHMiOjE1MDB9LCJhdWQiOiJodHRwczovL3Nob3AuZXhhbXBsZSIsImJhc2lzIjoiYXBwcm92ZWQiLCJiaW5kIjoiOWNhZmEyNzkwMGIwNWE2MDZkM2E0NTBiZWQ2ZGIwZDUxMjlkMmNiMWJhNGFmYTI1NWIzZDNjNDE5ZmFhNDU4YyIsImV4cCI6MTc5NjAwMDMwMDAwMCwiaHYiOiJwYXNza2V5IiwiaWF0IjoxNzk2MDAwMDAwMDAwLCJpc3MiOiJhcGkub2RpbmdhcmQuY29tIiwia2lkIjoiZ3BrZXlfMjFmZTMxZGZhMTU0YTI2MTYyNmJmODU0MDQ2ZmQyMjciLCJwaWQiOiJncHBfMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJ2IjoiZ3Bhc3Nwb3J0LnYxIn0.n59PecQ0fMtvtQ5CX_AvapbrounxDcGgPdhcTTIF7f6gQRo6CdPIQXywt5CMuv-d0zLW3i1jR7kwM5rFDFr9AQ",
+          "User-Agent": "agent/1.0",
+          "Content-Digest": "sha-256=:8gvH+BQx9mU4Cylu72axKluyhxalWbA9DS4+6pXLBoE=:"
+        },
+        "body": "{\"amount\":1500,\"currency\":\"usd\",\"item\":\"sku_1\"}"
+      },
+      "now": 1796000060000,
+      "expectedAmount": {
+        "valueCents": 1500,
+        "currency": "USD"
+      },
+      "expect": "REQUEST_MISMATCH"
+    },
+    {
+      "audience": "https://shop.example",
+      "name": "amount-mismatch",
+      "passport": "gp1.eyJhY3QiOiJhcGkucmVxdWVzdCIsImFtdCI6eyJjdXJyZW5jeSI6IlVTRCIsInZhbHVlQ2VudHMiOjE1MDB9LCJhdWQiOiJodHRwczovL3Nob3AuZXhhbXBsZSIsImJhc2lzIjoiYXBwcm92ZWQiLCJiaW5kIjoiOWNhZmEyNzkwMGIwNWE2MDZkM2E0NTBiZWQ2ZGIwZDUxMjlkMmNiMWJhNGFmYTI1NWIzZDNjNDE5ZmFhNDU4YyIsImV4cCI6MTc5NjAwMDMwMDAwMCwiaHYiOiJwYXNza2V5IiwiaWF0IjoxNzk2MDAwMDAwMDAwLCJpc3MiOiJhcGkub2RpbmdhcmQuY29tIiwia2lkIjoiZ3BrZXlfMjFmZTMxZGZhMTU0YTI2MTYyNmJmODU0MDQ2ZmQyMjciLCJwaWQiOiJncHBfMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJ2IjoiZ3Bhc3Nwb3J0LnYxIn0.n59PecQ0fMtvtQ5CX_AvapbrounxDcGgPdhcTTIF7f6gQRo6CdPIQXywt5CMuv-d0zLW3i1jR7kwM5rFDFr9AQ",
+      "request": {
+        "method": "POST",
+        "targetUri": "https://shop.example/v1/charges",
+        "headers": {
+          "content-type": "application/json",
+          "Idempotency-Key": "idem_42",
+          "Guardian-Passport": "gp1.eyJhY3QiOiJhcGkucmVxdWVzdCIsImFtdCI6eyJjdXJyZW5jeSI6IlVTRCIsInZhbHVlQ2VudHMiOjE1MDB9LCJhdWQiOiJodHRwczovL3Nob3AuZXhhbXBsZSIsImJhc2lzIjoiYXBwcm92ZWQiLCJiaW5kIjoiOWNhZmEyNzkwMGIwNWE2MDZkM2E0NTBiZWQ2ZGIwZDUxMjlkMmNiMWJhNGFmYTI1NWIzZDNjNDE5ZmFhNDU4YyIsImV4cCI6MTc5NjAwMDMwMDAwMCwiaHYiOiJwYXNza2V5IiwiaWF0IjoxNzk2MDAwMDAwMDAwLCJpc3MiOiJhcGkub2RpbmdhcmQuY29tIiwia2lkIjoiZ3BrZXlfMjFmZTMxZGZhMTU0YTI2MTYyNmJmODU0MDQ2ZmQyMjciLCJwaWQiOiJncHBfMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJ2IjoiZ3Bhc3Nwb3J0LnYxIn0.n59PecQ0fMtvtQ5CX_AvapbrounxDcGgPdhcTTIF7f6gQRo6CdPIQXywt5CMuv-d0zLW3i1jR7kwM5rFDFr9AQ",
+          "User-Agent": "agent/1.0",
+          "Content-Digest": "sha-256=:8gvH+BQx9mU4Cylu72axKluyhxalWbA9DS4+6pXLBoE=:"
+        },
+        "body": "{\"amount\":1500,\"currency\":\"usd\",\"item\":\"sku_1\"}"
+      },
+      "now": 1796000060000,
+      "expectedAmount": {
+        "valueCents": 1501,
+        "currency": "USD"
+      },
+      "expect": "AMOUNT_MISMATCH"
+    },
+    {
+      "audience": "https://shop.example",
+      "name": "currency-mismatch",
+      "passport": "gp1.eyJhY3QiOiJhcGkucmVxdWVzdCIsImFtdCI6eyJjdXJyZW5jeSI6IlVTRCIsInZhbHVlQ2VudHMiOjE1MDB9LCJhdWQiOiJodHRwczovL3Nob3AuZXhhbXBsZSIsImJhc2lzIjoiYXBwcm92ZWQiLCJiaW5kIjoiOWNhZmEyNzkwMGIwNWE2MDZkM2E0NTBiZWQ2ZGIwZDUxMjlkMmNiMWJhNGFmYTI1NWIzZDNjNDE5ZmFhNDU4YyIsImV4cCI6MTc5NjAwMDMwMDAwMCwiaHYiOiJwYXNza2V5IiwiaWF0IjoxNzk2MDAwMDAwMDAwLCJpc3MiOiJhcGkub2RpbmdhcmQuY29tIiwia2lkIjoiZ3BrZXlfMjFmZTMxZGZhMTU0YTI2MTYyNmJmODU0MDQ2ZmQyMjciLCJwaWQiOiJncHBfMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJ2IjoiZ3Bhc3Nwb3J0LnYxIn0.n59PecQ0fMtvtQ5CX_AvapbrounxDcGgPdhcTTIF7f6gQRo6CdPIQXywt5CMuv-d0zLW3i1jR7kwM5rFDFr9AQ",
+      "request": {
+        "method": "POST",
+        "targetUri": "https://shop.example/v1/charges",
+        "headers": {
+          "content-type": "application/json",
+          "Idempotency-Key": "idem_42",
+          "Guardian-Passport": "gp1.eyJhY3QiOiJhcGkucmVxdWVzdCIsImFtdCI6eyJjdXJyZW5jeSI6IlVTRCIsInZhbHVlQ2VudHMiOjE1MDB9LCJhdWQiOiJodHRwczovL3Nob3AuZXhhbXBsZSIsImJhc2lzIjoiYXBwcm92ZWQiLCJiaW5kIjoiOWNhZmEyNzkwMGIwNWE2MDZkM2E0NTBiZWQ2ZGIwZDUxMjlkMmNiMWJhNGFmYTI1NWIzZDNjNDE5ZmFhNDU4YyIsImV4cCI6MTc5NjAwMDMwMDAwMCwiaHYiOiJwYXNza2V5IiwiaWF0IjoxNzk2MDAwMDAwMDAwLCJpc3MiOiJhcGkub2RpbmdhcmQuY29tIiwia2lkIjoiZ3BrZXlfMjFmZTMxZGZhMTU0YTI2MTYyNmJmODU0MDQ2ZmQyMjciLCJwaWQiOiJncHBfMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJ2IjoiZ3Bhc3Nwb3J0LnYxIn0.n59PecQ0fMtvtQ5CX_AvapbrounxDcGgPdhcTTIF7f6gQRo6CdPIQXywt5CMuv-d0zLW3i1jR7kwM5rFDFr9AQ",
+          "User-Agent": "agent/1.0",
+          "Content-Digest": "sha-256=:8gvH+BQx9mU4Cylu72axKluyhxalWbA9DS4+6pXLBoE=:"
+        },
+        "body": "{\"amount\":1500,\"currency\":\"usd\",\"item\":\"sku_1\"}"
+      },
+      "now": 1796000060000,
+      "expectedAmount": {
+        "valueCents": 1500,
+        "currency": "EUR"
+      },
+      "expect": "CURRENCY_MISMATCH"
+    },
+    {
+      "audience": "https://shop.example",
+      "name": "amount-not-expected",
+      "passport": "gp1.eyJhY3QiOiJhcGkucmVxdWVzdCIsImFtdCI6eyJjdXJyZW5jeSI6IlVTRCIsInZhbHVlQ2VudHMiOjE1MDB9LCJhdWQiOiJodHRwczovL3Nob3AuZXhhbXBsZSIsImJhc2lzIjoiYXBwcm92ZWQiLCJiaW5kIjoiOWNhZmEyNzkwMGIwNWE2MDZkM2E0NTBiZWQ2ZGIwZDUxMjlkMmNiMWJhNGFmYTI1NWIzZDNjNDE5ZmFhNDU4YyIsImV4cCI6MTc5NjAwMDMwMDAwMCwiaHYiOiJwYXNza2V5IiwiaWF0IjoxNzk2MDAwMDAwMDAwLCJpc3MiOiJhcGkub2RpbmdhcmQuY29tIiwia2lkIjoiZ3BrZXlfMjFmZTMxZGZhMTU0YTI2MTYyNmJmODU0MDQ2ZmQyMjciLCJwaWQiOiJncHBfMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJ2IjoiZ3Bhc3Nwb3J0LnYxIn0.n59PecQ0fMtvtQ5CX_AvapbrounxDcGgPdhcTTIF7f6gQRo6CdPIQXywt5CMuv-d0zLW3i1jR7kwM5rFDFr9AQ",
+      "request": {
+        "method": "POST",
+        "targetUri": "https://shop.example/v1/charges",
+        "headers": {
+          "content-type": "application/json",
+          "Idempotency-Key": "idem_42",
+          "Guardian-Passport": "gp1.eyJhY3QiOiJhcGkucmVxdWVzdCIsImFtdCI6eyJjdXJyZW5jeSI6IlVTRCIsInZhbHVlQ2VudHMiOjE1MDB9LCJhdWQiOiJodHRwczovL3Nob3AuZXhhbXBsZSIsImJhc2lzIjoiYXBwcm92ZWQiLCJiaW5kIjoiOWNhZmEyNzkwMGIwNWE2MDZkM2E0NTBiZWQ2ZGIwZDUxMjlkMmNiMWJhNGFmYTI1NWIzZDNjNDE5ZmFhNDU4YyIsImV4cCI6MTc5NjAwMDMwMDAwMCwiaHYiOiJwYXNza2V5IiwiaWF0IjoxNzk2MDAwMDAwMDAwLCJpc3MiOiJhcGkub2RpbmdhcmQuY29tIiwia2lkIjoiZ3BrZXlfMjFmZTMxZGZhMTU0YTI2MTYyNmJmODU0MDQ2ZmQyMjciLCJwaWQiOiJncHBfMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJ2IjoiZ3Bhc3Nwb3J0LnYxIn0.n59PecQ0fMtvtQ5CX_AvapbrounxDcGgPdhcTTIF7f6gQRo6CdPIQXywt5CMuv-d0zLW3i1jR7kwM5rFDFr9AQ",
+          "User-Agent": "agent/1.0",
+          "Content-Digest": "sha-256=:8gvH+BQx9mU4Cylu72axKluyhxalWbA9DS4+6pXLBoE=:"
+        },
+        "body": "{\"amount\":1500,\"currency\":\"usd\",\"item\":\"sku_1\"}"
+      },
+      "now": 1796000060000,
+      "expect": "AMOUNT_MISMATCH"
+    },
+    {
+      "audience": "https://shop.example",
+      "name": "amount-expected-but-absent",
+      "passport": "gp1.eyJhY3QiOiJhcGkucmVxdWVzdCIsImF1ZCI6Imh0dHBzOi8vc2hvcC5leGFtcGxlIiwiYmFzaXMiOiJzdGFuZGluZyIsImJpbmQiOiI2ZmUwZDE5ZDQ0NTJmMmIzYTIyYzRhNWUyZGY2ZWZmMzFhZGVkMWNlMmI3NGQxMzYzOGMwYzFmYTRmM2NkYzg5IiwiZXhwIjoxNzk2MDAwMzAwMDAwLCJodiI6InNlc3Npb24iLCJpYXQiOjE3OTYwMDAwMDAwMDAsImlzcyI6ImFwaS5vZGluZ2FyZC5jb20iLCJraWQiOiJncGtleV8yMWZlMzFkZmExNTRhMjYxNjI2YmY4NTQwNDZmZDIyNyIsInBpZCI6ImdwcF8wMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsInYiOiJncGFzc3BvcnQudjEifQ.uhRRFBkMQNqgBL3GYU59jvs2UjD4WMWH9rzBq6HfzHFPBKsYT4mrpWLi2xKCzrfq9W3b_Zpi-FNWIQFylIFYAg",
+      "request": {
+        "method": "GET",
+        "targetUri": "https://shop.example/v1/orders/42",
+        "headers": {
+          "accept": "application/json",
+          "Guardian-Passport": "gp1.eyJhY3QiOiJhcGkucmVxdWVzdCIsImF1ZCI6Imh0dHBzOi8vc2hvcC5leGFtcGxlIiwiYmFzaXMiOiJzdGFuZGluZyIsImJpbmQiOiI2ZmUwZDE5ZDQ0NTJmMmIzYTIyYzRhNWUyZGY2ZWZmMzFhZGVkMWNlMmI3NGQxMzYzOGMwYzFmYTRmM2NkYzg5IiwiZXhwIjoxNzk2MDAwMzAwMDAwLCJodiI6InNlc3Npb24iLCJpYXQiOjE3OTYwMDAwMDAwMDAsImlzcyI6ImFwaS5vZGluZ2FyZC5jb20iLCJraWQiOiJncGtleV8yMWZlMzFkZmExNTRhMjYxNjI2YmY4NTQwNDZmZDIyNyIsInBpZCI6ImdwcF8wMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsInYiOiJncGFzc3BvcnQudjEifQ.uhRRFBkMQNqgBL3GYU59jvs2UjD4WMWH9rzBq6HfzHFPBKsYT4mrpWLi2xKCzrfq9W3b_Zpi-FNWIQFylIFYAg",
+          "User-Agent": "agent/1.0"
+        }
+      },
+      "now": 1796000060000,
+      "expectedAmount": {
+        "valueCents": 1500,
+        "currency": "USD"
+      },
+      "expect": "AMOUNT_MISMATCH"
+    },
+    {
+      "audience": "https://shop.example",
+      "name": "tampered-signature",
+      "passport": "gp1.eyJhY3QiOiJhcGkucmVxdWVzdCIsImFtdCI6eyJjdXJyZW5jeSI6IlVTRCIsInZhbHVlQ2VudHMiOjE1MDB9LCJhdWQiOiJodHRwczovL3Nob3AuZXhhbXBsZSIsImJhc2lzIjoiYXBwcm92ZWQiLCJiaW5kIjoiOWNhZmEyNzkwMGIwNWE2MDZkM2E0NTBiZWQ2ZGIwZDUxMjlkMmNiMWJhNGFmYTI1NWIzZDNjNDE5ZmFhNDU4YyIsImV4cCI6MTc5NjAwMDMwMDAwMCwiaHYiOiJwYXNza2V5IiwiaWF0IjoxNzk2MDAwMDAwMDAwLCJpc3MiOiJhcGkub2RpbmdhcmQuY29tIiwia2lkIjoiZ3BrZXlfMjFmZTMxZGZhMTU0YTI2MTYyNmJmODU0MDQ2ZmQyMjciLCJwaWQiOiJncHBfMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJ2IjoiZ3Bhc3Nwb3J0LnYxIn0.n59PecQ0fMtvtQ5CX_AvapbrounxDcGgPdhcTTIF7f6gQRo6CdPIQXywt5CMuv-d0zLW3i1jR7kwM5rFDFr9AA",
+      "request": {
+        "method": "POST",
+        "targetUri": "https://shop.example/v1/charges",
+        "headers": {
+          "content-type": "application/json",
+          "Idempotency-Key": "idem_42",
+          "Guardian-Passport": "gp1.eyJhY3QiOiJhcGkucmVxdWVzdCIsImFtdCI6eyJjdXJyZW5jeSI6IlVTRCIsInZhbHVlQ2VudHMiOjE1MDB9LCJhdWQiOiJodHRwczovL3Nob3AuZXhhbXBsZSIsImJhc2lzIjoiYXBwcm92ZWQiLCJiaW5kIjoiOWNhZmEyNzkwMGIwNWE2MDZkM2E0NTBiZWQ2ZGIwZDUxMjlkMmNiMWJhNGFmYTI1NWIzZDNjNDE5ZmFhNDU4YyIsImV4cCI6MTc5NjAwMDMwMDAwMCwiaHYiOiJwYXNza2V5IiwiaWF0IjoxNzk2MDAwMDAwMDAwLCJpc3MiOiJhcGkub2RpbmdhcmQuY29tIiwia2lkIjoiZ3BrZXlfMjFmZTMxZGZhMTU0YTI2MTYyNmJmODU0MDQ2ZmQyMjciLCJwaWQiOiJncHBfMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJ2IjoiZ3Bhc3Nwb3J0LnYxIn0.n59PecQ0fMtvtQ5CX_AvapbrounxDcGgPdhcTTIF7f6gQRo6CdPIQXywt5CMuv-d0zLW3i1jR7kwM5rFDFr9AA",
+          "User-Agent": "agent/1.0",
+          "Content-Digest": "sha-256=:8gvH+BQx9mU4Cylu72axKluyhxalWbA9DS4+6pXLBoE=:"
+        },
+        "body": "{\"amount\":1500,\"currency\":\"usd\",\"item\":\"sku_1\"}"
+      },
+      "now": 1796000060000,
+      "expectedAmount": {
+        "valueCents": 1500,
+        "currency": "USD"
+      },
+      "expect": "SIGNATURE_INVALID"
+    },
+    {
+      "audience": "https://shop.example",
+      "name": "signed-by-other-key",
+      "passport": "gp1.eyJhY3QiOiJhcGkucmVxdWVzdCIsImFtdCI6eyJjdXJyZW5jeSI6IlVTRCIsInZhbHVlQ2VudHMiOjE1MDB9LCJhdWQiOiJodHRwczovL3Nob3AuZXhhbXBsZSIsImJhc2lzIjoiYXBwcm92ZWQiLCJiaW5kIjoiOWNhZmEyNzkwMGIwNWE2MDZkM2E0NTBiZWQ2ZGIwZDUxMjlkMmNiMWJhNGFmYTI1NWIzZDNjNDE5ZmFhNDU4YyIsImV4cCI6MTc5NjAwMDMwMDAwMCwiaHYiOiJwYXNza2V5IiwiaWF0IjoxNzk2MDAwMDAwMDAwLCJpc3MiOiJhcGkub2RpbmdhcmQuY29tIiwia2lkIjoiZ3BrZXlfMjFmZTMxZGZhMTU0YTI2MTYyNmJmODU0MDQ2ZmQyMjciLCJwaWQiOiJncHBfMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJ2IjoiZ3Bhc3Nwb3J0LnYxIn0.Vpwz6R11Zv-hRTjePe7qP3eNOAkGDY4MrSIrbcVlZqWJROdrrJEiFm5nUPY0IwTZvYMHgyljmWn9Y5DORAUTCQ",
+      "request": {
+        "method": "POST",
+        "targetUri": "https://shop.example/v1/charges",
+        "headers": {
+          "content-type": "application/json",
+          "Idempotency-Key": "idem_42",
+          "Guardian-Passport": "gp1.eyJhY3QiOiJhcGkucmVxdWVzdCIsImFtdCI6eyJjdXJyZW5jeSI6IlVTRCIsInZhbHVlQ2VudHMiOjE1MDB9LCJhdWQiOiJodHRwczovL3Nob3AuZXhhbXBsZSIsImJhc2lzIjoiYXBwcm92ZWQiLCJiaW5kIjoiOWNhZmEyNzkwMGIwNWE2MDZkM2E0NTBiZWQ2ZGIwZDUxMjlkMmNiMWJhNGFmYTI1NWIzZDNjNDE5ZmFhNDU4YyIsImV4cCI6MTc5NjAwMDMwMDAwMCwiaHYiOiJwYXNza2V5IiwiaWF0IjoxNzk2MDAwMDAwMDAwLCJpc3MiOiJhcGkub2RpbmdhcmQuY29tIiwia2lkIjoiZ3BrZXlfMjFmZTMxZGZhMTU0YTI2MTYyNmJmODU0MDQ2ZmQyMjciLCJwaWQiOiJncHBfMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJ2IjoiZ3Bhc3Nwb3J0LnYxIn0.n59PecQ0fMtvtQ5CX_AvapbrounxDcGgPdhcTTIF7f6gQRo6CdPIQXywt5CMuv-d0zLW3i1jR7kwM5rFDFr9AQ",
+          "User-Agent": "agent/1.0",
+          "Content-Digest": "sha-256=:8gvH+BQx9mU4Cylu72axKluyhxalWbA9DS4+6pXLBoE=:"
+        },
+        "body": "{\"amount\":1500,\"currency\":\"usd\",\"item\":\"sku_1\"}"
+      },
+      "now": 1796000060000,
+      "expectedAmount": {
+        "valueCents": 1500,
+        "currency": "USD"
+      },
+      "expect": "SIGNATURE_INVALID"
+    },
+    {
+      "audience": "https://shop.example",
+      "name": "unknown-key",
+      "passport": "gp1.eyJhY3QiOiJhcGkucmVxdWVzdCIsImFtdCI6eyJjdXJyZW5jeSI6IlVTRCIsInZhbHVlQ2VudHMiOjE1MDB9LCJhdWQiOiJodHRwczovL3Nob3AuZXhhbXBsZSIsImJhc2lzIjoiYXBwcm92ZWQiLCJiaW5kIjoiOWNhZmEyNzkwMGIwNWE2MDZkM2E0NTBiZWQ2ZGIwZDUxMjlkMmNiMWJhNGFmYTI1NWIzZDNjNDE5ZmFhNDU4YyIsImV4cCI6MTc5NjAwMDMwMDAwMCwiaHYiOiJwYXNza2V5IiwiaWF0IjoxNzk2MDAwMDAwMDAwLCJpc3MiOiJhcGkub2RpbmdhcmQuY29tIiwia2lkIjoiZ3BrZXlfZmU4MTJjMTJmM2FiNGNlNmFjNWRiNjlhYzM1MmY5MDYiLCJwaWQiOiJncHBfMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJ2IjoiZ3Bhc3Nwb3J0LnYxIn0.4iZX1raa07I42uftlWVruSY6Fky7Rik2QCsq_Bbdoi1cBAbp1EzpWyY0Y2DDLB500_sff7RnznPguIFT1--hAQ",
+      "request": {
+        "method": "POST",
+        "targetUri": "https://shop.example/v1/charges",
+        "headers": {
+          "content-type": "application/json",
+          "Idempotency-Key": "idem_42",
+          "Guardian-Passport": "gp1.eyJhY3QiOiJhcGkucmVxdWVzdCIsImFtdCI6eyJjdXJyZW5jeSI6IlVTRCIsInZhbHVlQ2VudHMiOjE1MDB9LCJhdWQiOiJodHRwczovL3Nob3AuZXhhbXBsZSIsImJhc2lzIjoiYXBwcm92ZWQiLCJiaW5kIjoiOWNhZmEyNzkwMGIwNWE2MDZkM2E0NTBiZWQ2ZGIwZDUxMjlkMmNiMWJhNGFmYTI1NWIzZDNjNDE5ZmFhNDU4YyIsImV4cCI6MTc5NjAwMDMwMDAwMCwiaHYiOiJwYXNza2V5IiwiaWF0IjoxNzk2MDAwMDAwMDAwLCJpc3MiOiJhcGkub2RpbmdhcmQuY29tIiwia2lkIjoiZ3BrZXlfMjFmZTMxZGZhMTU0YTI2MTYyNmJmODU0MDQ2ZmQyMjciLCJwaWQiOiJncHBfMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJ2IjoiZ3Bhc3Nwb3J0LnYxIn0.n59PecQ0fMtvtQ5CX_AvapbrounxDcGgPdhcTTIF7f6gQRo6CdPIQXywt5CMuv-d0zLW3i1jR7kwM5rFDFr9AQ",
+          "User-Agent": "agent/1.0",
+          "Content-Digest": "sha-256=:8gvH+BQx9mU4Cylu72axKluyhxalWbA9DS4+6pXLBoE=:"
+        },
+        "body": "{\"amount\":1500,\"currency\":\"usd\",\"item\":\"sku_1\"}"
+      },
+      "now": 1796000060000,
+      "expectedAmount": {
+        "valueCents": 1500,
+        "currency": "USD"
+      },
+      "expect": "UNKNOWN_KEY"
+    },
+    {
+      "audience": "https://shop.example",
+      "name": "non-canonical-claims",
+      "passport": "gp1.ewogInYiOiAiZ3Bhc3Nwb3J0LnYxIiwKICJwaWQiOiAiZ3BwXzAxMjM0NTY3ODlhYmNkZWYwMTIzNDU2Nzg5YWJjZGVmIiwKICJpc3MiOiAiYXBpLm9kaW5nYXJkLmNvbSIsCiAia2lkIjogImdwa2V5XzIxZmUzMWRmYTE1NGEyNjE2MjZiZjg1NDA0NmZkMjI3IiwKICJhdWQiOiAiaHR0cHM6Ly9zaG9wLmV4YW1wbGUiLAogImlhdCI6IDE3OTYwMDAwMDAwMDAsCiAiZXhwIjogMTc5NjAwMDMwMDAwMCwKICJhY3QiOiAiYXBpLnJlcXVlc3QiLAogImJpbmQiOiAiOWNhZmEyNzkwMGIwNWE2MDZkM2E0NTBiZWQ2ZGIwZDUxMjlkMmNiMWJhNGFmYTI1NWIzZDNjNDE5ZmFhNDU4YyIsCiAiYmFzaXMiOiAiYXBwcm92ZWQiLAogImh2IjogInBhc3NrZXkiLAogImFtdCI6IHsKICAidmFsdWVDZW50cyI6IDE1MDAsCiAgImN1cnJlbmN5IjogIlVTRCIKIH0KfQ.n59PecQ0fMtvtQ5CX_AvapbrounxDcGgPdhcTTIF7f6gQRo6CdPIQXywt5CMuv-d0zLW3i1jR7kwM5rFDFr9AQ",
+      "request": {
+        "method": "POST",
+        "targetUri": "https://shop.example/v1/charges",
+        "headers": {
+          "content-type": "application/json",
+          "Idempotency-Key": "idem_42",
+          "Guardian-Passport": "gp1.ewogInYiOiAiZ3Bhc3Nwb3J0LnYxIiwKICJwaWQiOiAiZ3BwXzAxMjM0NTY3ODlhYmNkZWYwMTIzNDU2Nzg5YWJjZGVmIiwKICJpc3MiOiAiYXBpLm9kaW5nYXJkLmNvbSIsCiAia2lkIjogImdwa2V5XzIxZmUzMWRmYTE1NGEyNjE2MjZiZjg1NDA0NmZkMjI3IiwKICJhdWQiOiAiaHR0cHM6Ly9zaG9wLmV4YW1wbGUiLAogImlhdCI6IDE3OTYwMDAwMDAwMDAsCiAiZXhwIjogMTc5NjAwMDMwMDAwMCwKICJhY3QiOiAiYXBpLnJlcXVlc3QiLAogImJpbmQiOiAiOWNhZmEyNzkwMGIwNWE2MDZkM2E0NTBiZWQ2ZGIwZDUxMjlkMmNiMWJhNGFmYTI1NWIzZDNjNDE5ZmFhNDU4YyIsCiAiYmFzaXMiOiAiYXBwcm92ZWQiLAogImh2IjogInBhc3NrZXkiLAogImFtdCI6IHsKICAidmFsdWVDZW50cyI6IDE1MDAsCiAgImN1cnJlbmN5IjogIlVTRCIKIH0KfQ.n59PecQ0fMtvtQ5CX_AvapbrounxDcGgPdhcTTIF7f6gQRo6CdPIQXywt5CMuv-d0zLW3i1jR7kwM5rFDFr9AQ",
+          "User-Agent": "agent/1.0",
+          "Content-Digest": "sha-256=:8gvH+BQx9mU4Cylu72axKluyhxalWbA9DS4+6pXLBoE=:"
+        },
+        "body": "{\"amount\":1500,\"currency\":\"usd\",\"item\":\"sku_1\"}"
+      },
+      "now": 1796000060000,
+      "expectedAmount": {
+        "valueCents": 1500,
+        "currency": "USD"
+      },
+      "expect": "MALFORMED_PASSPORT"
+    },
+    {
+      "audience": "https://shop.example",
+      "name": "lifetime-over-ten-minutes",
+      "passport": "gp1.eyJhY3QiOiJhcGkucmVxdWVzdCIsImFtdCI6eyJjdXJyZW5jeSI6IlVTRCIsInZhbHVlQ2VudHMiOjE1MDB9LCJhdWQiOiJodHRwczovL3Nob3AuZXhhbXBsZSIsImJhc2lzIjoiYXBwcm92ZWQiLCJiaW5kIjoiOWNhZmEyNzkwMGIwNWE2MDZkM2E0NTBiZWQ2ZGIwZDUxMjlkMmNiMWJhNGFmYTI1NWIzZDNjNDE5ZmFhNDU4YyIsImV4cCI6MTc5NjAwMDY2MDAwMCwiaHYiOiJwYXNza2V5IiwiaWF0IjoxNzk2MDAwMDAwMDAwLCJpc3MiOiJhcGkub2RpbmdhcmQuY29tIiwia2lkIjoiZ3BrZXlfMjFmZTMxZGZhMTU0YTI2MTYyNmJmODU0MDQ2ZmQyMjciLCJwaWQiOiJncHBfMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJ2IjoiZ3Bhc3Nwb3J0LnYxIn0.OdabJoBbht9xZOoThkJRoErEpq8pIcQ18bP6UB9Xc3xAdm5VZRIbn-T_ARUMZm7t4sMTlyhKgdf9YB-05bksBA",
+      "request": {
+        "method": "POST",
+        "targetUri": "https://shop.example/v1/charges",
+        "headers": {
+          "content-type": "application/json",
+          "Idempotency-Key": "idem_42",
+          "Guardian-Passport": "gp1.eyJhY3QiOiJhcGkucmVxdWVzdCIsImFtdCI6eyJjdXJyZW5jeSI6IlVTRCIsInZhbHVlQ2VudHMiOjE1MDB9LCJhdWQiOiJodHRwczovL3Nob3AuZXhhbXBsZSIsImJhc2lzIjoiYXBwcm92ZWQiLCJiaW5kIjoiOWNhZmEyNzkwMGIwNWE2MDZkM2E0NTBiZWQ2ZGIwZDUxMjlkMmNiMWJhNGFmYTI1NWIzZDNjNDE5ZmFhNDU4YyIsImV4cCI6MTc5NjAwMDMwMDAwMCwiaHYiOiJwYXNza2V5IiwiaWF0IjoxNzk2MDAwMDAwMDAwLCJpc3MiOiJhcGkub2RpbmdhcmQuY29tIiwia2lkIjoiZ3BrZXlfMjFmZTMxZGZhMTU0YTI2MTYyNmJmODU0MDQ2ZmQyMjciLCJwaWQiOiJncHBfMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJ2IjoiZ3Bhc3Nwb3J0LnYxIn0.n59PecQ0fMtvtQ5CX_AvapbrounxDcGgPdhcTTIF7f6gQRo6CdPIQXywt5CMuv-d0zLW3i1jR7kwM5rFDFr9AQ",
+          "User-Agent": "agent/1.0",
+          "Content-Digest": "sha-256=:8gvH+BQx9mU4Cylu72axKluyhxalWbA9DS4+6pXLBoE=:"
+        },
+        "body": "{\"amount\":1500,\"currency\":\"usd\",\"item\":\"sku_1\"}"
+      },
+      "now": 1796000060000,
+      "expectedAmount": {
+        "valueCents": 1500,
+        "currency": "USD"
+      },
+      "expect": "MALFORMED_PASSPORT"
+    },
+    {
+      "audience": "https://shop.example",
+      "name": "extra-claim",
+      "passport": "gp1.eyJhY3QiOiJhcGkucmVxdWVzdCIsImFtdCI6eyJjdXJyZW5jeSI6IlVTRCIsInZhbHVlQ2VudHMiOjE1MDB9LCJhdWQiOiJodHRwczovL3Nob3AuZXhhbXBsZSIsImJhc2lzIjoiYXBwcm92ZWQiLCJiaW5kIjoiOWNhZmEyNzkwMGIwNWE2MDZkM2E0NTBiZWQ2ZGIwZDUxMjlkMmNiMWJhNGFmYTI1NWIzZDNjNDE5ZmFhNDU4YyIsImV4cCI6MTc5NjAwMDMwMDAwMCwiaHYiOiJwYXNza2V5IiwiaWF0IjoxNzk2MDAwMDAwMDAwLCJpc3MiOiJhcGkub2RpbmdhcmQuY29tIiwia2lkIjoiZ3BrZXlfMjFmZTMxZGZhMTU0YTI2MTYyNmJmODU0MDQ2ZmQyMjciLCJwaWQiOiJncHBfMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJzdWIiOiJwZXJzb24iLCJ2IjoiZ3Bhc3Nwb3J0LnYxIn0.LvTpEsHF6XI7Gv49CWvR6yxLLn0nQNdMSx0C0IjKnlBhUceK7He0ldAK-fd0jjhVelIA2rRCzs2rM-o_rmX6Ag",
+      "request": {
+        "method": "POST",
+        "targetUri": "https://shop.example/v1/charges",
+        "headers": {
+          "content-type": "application/json",
+          "Idempotency-Key": "idem_42",
+          "Guardian-Passport": "gp1.eyJhY3QiOiJhcGkucmVxdWVzdCIsImFtdCI6eyJjdXJyZW5jeSI6IlVTRCIsInZhbHVlQ2VudHMiOjE1MDB9LCJhdWQiOiJodHRwczovL3Nob3AuZXhhbXBsZSIsImJhc2lzIjoiYXBwcm92ZWQiLCJiaW5kIjoiOWNhZmEyNzkwMGIwNWE2MDZkM2E0NTBiZWQ2ZGIwZDUxMjlkMmNiMWJhNGFmYTI1NWIzZDNjNDE5ZmFhNDU4YyIsImV4cCI6MTc5NjAwMDMwMDAwMCwiaHYiOiJwYXNza2V5IiwiaWF0IjoxNzk2MDAwMDAwMDAwLCJpc3MiOiJhcGkub2RpbmdhcmQuY29tIiwia2lkIjoiZ3BrZXlfMjFmZTMxZGZhMTU0YTI2MTYyNmJmODU0MDQ2ZmQyMjciLCJwaWQiOiJncHBfMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJ2IjoiZ3Bhc3Nwb3J0LnYxIn0.n59PecQ0fMtvtQ5CX_AvapbrounxDcGgPdhcTTIF7f6gQRo6CdPIQXywt5CMuv-d0zLW3i1jR7kwM5rFDFr9AQ",
+          "User-Agent": "agent/1.0",
+          "Content-Digest": "sha-256=:8gvH+BQx9mU4Cylu72axKluyhxalWbA9DS4+6pXLBoE=:"
+        },
+        "body": "{\"amount\":1500,\"currency\":\"usd\",\"item\":\"sku_1\"}"
+      },
+      "now": 1796000060000,
+      "expectedAmount": {
+        "valueCents": 1500,
+        "currency": "USD"
+      },
+      "expect": "MALFORMED_PASSPORT"
+    },
+    {
+      "audience": "https://shop.example",
+      "name": "not-a-passport",
+      "passport": "gpa2.abc.def",
+      "request": {
+        "method": "POST",
+        "targetUri": "https://shop.example/v1/charges",
+        "headers": {
+          "content-type": "application/json",
+          "Idempotency-Key": "idem_42",
+          "Guardian-Passport": "gp1.eyJhY3QiOiJhcGkucmVxdWVzdCIsImFtdCI6eyJjdXJyZW5jeSI6IlVTRCIsInZhbHVlQ2VudHMiOjE1MDB9LCJhdWQiOiJodHRwczovL3Nob3AuZXhhbXBsZSIsImJhc2lzIjoiYXBwcm92ZWQiLCJiaW5kIjoiOWNhZmEyNzkwMGIwNWE2MDZkM2E0NTBiZWQ2ZGIwZDUxMjlkMmNiMWJhNGFmYTI1NWIzZDNjNDE5ZmFhNDU4YyIsImV4cCI6MTc5NjAwMDMwMDAwMCwiaHYiOiJwYXNza2V5IiwiaWF0IjoxNzk2MDAwMDAwMDAwLCJpc3MiOiJhcGkub2RpbmdhcmQuY29tIiwia2lkIjoiZ3BrZXlfMjFmZTMxZGZhMTU0YTI2MTYyNmJmODU0MDQ2ZmQyMjciLCJwaWQiOiJncHBfMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJ2IjoiZ3Bhc3Nwb3J0LnYxIn0.n59PecQ0fMtvtQ5CX_AvapbrounxDcGgPdhcTTIF7f6gQRo6CdPIQXywt5CMuv-d0zLW3i1jR7kwM5rFDFr9AQ",
+          "User-Agent": "agent/1.0",
+          "Content-Digest": "sha-256=:8gvH+BQx9mU4Cylu72axKluyhxalWbA9DS4+6pXLBoE=:"
+        },
+        "body": "{\"amount\":1500,\"currency\":\"usd\",\"item\":\"sku_1\"}"
+      },
+      "now": 1796000060000,
+      "expectedAmount": {
+        "valueCents": 1500,
+        "currency": "USD"
+      },
+      "expect": "MALFORMED_PASSPORT"
+    }
+  ]
+}

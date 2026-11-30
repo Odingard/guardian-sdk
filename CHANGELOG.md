@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Added: permission passports
+
+- A permission passport (`gp1.…`, format `gpassport.v1`) is a short-lived, single-use proof that a person approved one exact request from your agent to one receiver. It is signed by Guardian and checked by the receiving service without calling Guardian.
+- **Agent side:** `client.passport(requestId, audience)` asks Guardian for a passport for an approved request. `attachPassport(headers, passport, body?, signature?)` and `fetchWithPassport(client, requestId, url, init)` send it in the `Guardian-Passport` header. With a signature pair, they also send the RFC 9421 `Signature-Input` / `Signature` entries labelled `guardian`, keeping any other labels already on the request. `withX402Passport` and `withAp2Passport` place it in x402 and AP2 payment payloads.
+- **Service side:** `verifyPassport(passport, { keys, audience, request, replay })` answers `{ ok: true, claims }` or `{ ok: false, reason }`. It checks the signature, the audience, the time window, the binding to the exact request (method, URL, bound headers and body digest), the amount and single use. Keys come from Guardian's published passport key set (`GET /v1/passports/keys`). `createMemoryPassportReplayStore()` is the in-memory replay store.
+- **Python:** `odingard_guardian.passport.verify_passport(...)` gives the same answers and reason codes, tested against the same shared vectors (`packages/sdk/src/__fixtures__/gpassport-v1-vectors.json`).
+- **Proof of possession:** `createGuardianClient({ proofKey })` signs each request to Guardian with the agent's own key (a `DPoP` header). `generateAgentProofKey`, `createAgentProofSigner` and `agentProofThumbprint` are exported.
+- Where Guardian does not issue passports, `client.passport` answers `{ ok: false, reasonCode }`.
+
 ### Fixed: sample decision record verifies again
 
 - `examples/receipts/sample.greceipt.json` is replaced by a newly signed `greceipt.v1` record (an approved sandbox purchase). The previous sample was signed by a key Guardian no longer publishes, so `examples/verify-receipt.mjs` failed with `UNKNOWN_KEY`.
