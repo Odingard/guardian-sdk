@@ -13,6 +13,7 @@ from __future__ import annotations
 import base64
 import binascii
 import hashlib
+import ipaddress
 import json
 import re
 import threading
@@ -119,7 +120,10 @@ def _origin_of(url: str) -> Optional[str]:
     port = parts.port
     host = parts.hostname
     if ":" in host:
-        host = f"[{host}]"
+        try:
+            host = f"[{ipaddress.IPv6Address(host).compressed}]"
+        except ValueError:
+            return None
     return f"https://{host}" if port in (None, 443) else f"https://{host}:{port}"
 
 
