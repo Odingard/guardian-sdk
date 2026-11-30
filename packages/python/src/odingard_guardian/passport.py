@@ -121,9 +121,14 @@ def _origin_of(url: str) -> Optional[str]:
     host = parts.hostname
     if ":" in host:
         try:
-            host = f"[{ipaddress.IPv6Address(host).compressed}]"
+            ip = ipaddress.IPv6Address(host)
         except ValueError:
             return None
+        if ip.ipv4_mapped is not None:
+            n = int(ip.ipv4_mapped)
+            host = f"[::ffff:{n >> 16:x}:{n & 0xFFFF:x}]"
+        else:
+            host = f"[{ip.compressed}]"
     return f"https://{host}" if port in (None, 443) else f"https://{host}:{port}"
 
 
