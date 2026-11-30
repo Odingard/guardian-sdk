@@ -15,6 +15,7 @@ import binascii
 import hashlib
 import json
 import re
+import threading
 import time
 from typing import Any, Callable, Dict, Iterable, Mapping, Optional, Sequence, Union
 from urllib.parse import urlsplit
@@ -391,13 +392,16 @@ def memory_replay_store(
 ) -> Callable[[str, int], bool]:
     seen: Dict[str, int] = {}
 
+    lock = threading.Lock()
+
     def first_use(pid: str, expires_ms: int) -> bool:
-        at = now()
-        for old in [k for k, until in seen.items() if until <= at]:
-            del seen[old]
-        if pid in seen:
-            return False
-        seen[pid] = expires_ms
-        return True
+        with lock:
+            if pid in seen:
+                return False
+            at = now()
+            for old in [k for k, until in seen.items() if until <= at]:
+                del seen[old]
+            seen[pid] = expires_ms
+            return True
 
     return first_use

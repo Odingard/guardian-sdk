@@ -604,9 +604,9 @@ export function createMemoryPassportReplayStore(
   const seen = new Map<string, number>();
   return {
     firstUse(pid, expiresAtEpochMs) {
+      if (seen.has(pid)) return false;
       const at = now();
       for (const [id, until] of seen) if (until <= at) seen.delete(id);
-      if (seen.has(pid)) return false;
       seen.set(pid, expiresAtEpochMs);
       return true;
     },
