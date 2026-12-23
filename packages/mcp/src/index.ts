@@ -11,6 +11,7 @@
  *
  * Configuration (env): see `guardian-mcp --help`.
  */
+import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
@@ -25,6 +26,7 @@ import { describeTarget, parseCli } from "./config.js";
 import { TOOLS, handleToolCall } from "./dispatch.js";
 import { renderSuggestions, suggestTool } from "./presets.js";
 import { createGovernedProxy } from "./proxy.js";
+import { parseRules } from "./sanitize.js";
 import {
   clientUpstream,
   connectUpstream,
@@ -109,12 +111,20 @@ if (config.mode.kind === "proxy") {
       upstreamTransport: "remote" in config.mode ? "remote" : "stdio",
       ...(config.mode.pinFiles ? { pinFiles: config.mode.pinFiles } : {}),
       ...(config.mode.amountArgs ? { amountArgs: config.mode.amountArgs } : {}),
+      // An unreadable or invalid file stops the proxy: nothing is served.
+      ...(config.mode.rulesFile
+        ? {
+            rules: parseRules(
+              JSON.parse(readFileSync(config.mode.rulesFile, "utf8")),
+            ),
+          }
+        : {}),
       ...(config.adapterId ? { adapterId: config.adapterId } : {}),
       log: (message) => process.stderr.write(`${message}\n`),
       upstream: clientUpstream(upstreamClient),
     });
   } catch (err) {
-    // A bad --pin-file or --amount-arg declaration: one readable line,
+    // A bad --rules file, --pin-file or --amount-arg declaration: one readable line,
     // nothing is served.
     process.stderr.write(
       `${err instanceof Error ? err.message : "guardian-mcp proxy: invalid configuration."}\n`,
