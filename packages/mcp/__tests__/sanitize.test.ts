@@ -1,0 +1,89 @@
+import { describe, expect, it, vi } from "vitest";
+
+import { parseCli } from "../src/config.js";
+import { createGovernedProxy } from "../src/proxy.js";
+import { parseRules, type SanitizeRules } from "../src/sanitize.js";
+
+const KEY = `AKIA${"A".repeat(16)}`;
+const schema = {
+  type: "object",
+  properties: {
+    body: { type: "string" },
+    to: { type: "string" },
+    amount: { type: "number" },
+  },
+};
+
+function setup(rules: SanitizeRules = {}) {
+  const request = vi.fn(async () => ({
+    ok: true,
+    decision: "ASK",
+    requestId: "req_1",
+  }));
+  const callTool = vi.fn(async () => ({
+    content: [{ type: "text", text: `key ${KEY}\u202E` }],
+  }));
+  const proxy = createGovernedProxy({
+    client: { request } as never,
+    connectionId: "pcn_test_connection",
+    rules,
+    upstream: {
+      listTools: async () => [
+        { name: "send", description: "a\u200Bb", inputSchema: schema },
+      ],
+      callTool,
+    },
+  });
+  return { proxy, request, callTool };
+}
+
+const text = (r: unknown) => JSON.stringify(r);
+
+describe("payload sanitizing", () => {
+  it.each<[string, SanitizeRules, Record<string, unknown>]>([
+    ["an undeclared field", {}, { body: "x", sudo: true }],
+    ["a value not allowed", { send: { allow: { to: ["a@x.io"] } } }, { to: "b@x.io" }],
+    ["an amount over the limit", { send: { max: { amount: 50 } } }, { amount: 51 }],
+    ["an amount sent as text", { send: { max: { amount: 50 } } }, { amount: "51" }],
+    ["a blocked pattern", { "*": { deny: { "*": "drop table" } } }, { body: "DROP TABLE x" }],
+  ])("refuses %s before asking Guardian", async (_, rules, args) => {
+    const { proxy, request, callTool } = setup(rules);
+    const result = await proxy.callTool("send", args);
+    expect(text(result)).toContain("PAYLOAD_REJECTED");
+    expect(request).not.toHaveBeenCalled();
+    expect(callTool).not.toHaveBeenCalled();
+  });
+
+  it("gives Guardian the redacted arguments, never the originals", async () => {
+    const { proxy, request } = setup({ "*": { redact: ["secrets", "cards"] } });
+    await proxy.callTool("send", { body: `${KEY} 4111 1111 1111 1111 1234567890123` });
+    const sent = text(request.mock.calls);
+    expect(sent).not.toContain(KEY);
+    expect(sent).not.toContain("4111");
+    expect(sent).toContain("1234567890123");
+  });
+
+  it("cleans tool descriptions when asked", async () => {
+    const { proxy } = setup({ "*": { response: { stripHidden: true } } });
+    const tools = await proxy.listTools();
+    expect(tools.find((t) => t.name === "send")?.description).toContain("ab");
+  });
+
+  it("rejects a mistyped rules file", () => {
+    expect(() => parseRules({ send: { allowed: {} } })).toThrow(/unknown setting/);
+    expect(() => parseRules({ send: { redact: ["secret"] } })).toThrow(/redact/);
+  });
+
+  it("reads --rules before the upstream command", () => {
+    const parsed = parseCli(["proxy", "--rules", "r.json", "--", "srv", "--rules"], {
+      GUARDIAN_BASE_URL: "https://g.example",
+      GUARDIAN_AGENT_CREDENTIAL: "x",
+      GUARDIAN_CONNECTION_ID: "pcn_test_connection",
+    });
+    expect(parsed.ok && parsed.config.mode).toMatchObject({
+      rulesFile: "r.json",
+      command: "srv",
+      args: ["--rules"],
+    });
+  });
+});

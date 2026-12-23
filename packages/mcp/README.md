@@ -182,6 +182,40 @@ Each call of that tool carries the declaration and the amount the proxy reads, a
 - A malformed `--amount-arg`, an invalid declaration or two declarations for one tool are refused at start, with a message that says what to fix.
 - Works with stdio and remote (`--url`) upstreams.
 
+### Sanitize payloads (`--rules`)
+
+Arguments are checked and cleaned **before** Guardian decides, so what is
+approved, signed and forwarded is the same payload.
+
+A field the tool's input schema does not declare is always refused (unless the
+schema sets `additionalProperties`). The rest is yours to set:
+
+```json
+{
+  "*": {
+    "redact": ["secrets", "ssn", "cards"],
+    "response": { "redact": ["secrets"], "stripHidden": true }
+  },
+  "send_email": { "allow": { "to": ["ops@example.com"] } },
+  "refund": { "max": { "amount": 50 } },
+  "run_query": { "deny": { "sql": "\\b(drop|truncate)\\b" } }
+}
+```
+
+```
+guardian-mcp proxy --rules rules.json -- <command> [args...]
+```
+
+- `allow`, `max`, `deny` refuse the call (`PAYLOAD_REJECTED`); nothing is
+  proposed or forwarded, and Guardian keeps no record of it.
+- `redact` (`secrets`, `ssn`, `cards`, `email`) replaces matches with
+  `[redacted]`. `stripHidden` removes invisible and bidi characters.
+- `response` cleans what the server returns. Its `stripHidden` also cleans
+  tool descriptions.
+
+Redaction matches known formats only; it will not catch every secret. It does
+not detect prompt injection written in plain text.
+
 ## Govern a remote MCP server: `guardian-mcp proxy --url` (0.3.3 and later)
 
 The proxy can also front an MCP server that runs online, such as Composio.

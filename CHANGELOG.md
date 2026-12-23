@@ -1,5 +1,12 @@
 # Changelog
 
+## guardian-mcp, unreleased
+
+### Added: payload sanitizing in `guardian-mcp proxy`
+
+- A call with a field the tool's input schema does not declare is now refused (`PAYLOAD_REJECTED`).
+- `--rules <file.json>`: allowed values, limits, blocked patterns and redaction per tool, applied before Guardian decides; redaction and hidden-character removal on results and tool descriptions.
+
 ## sdk 0.6.3, released 2026-11-30
 
 ### Added: permission passports

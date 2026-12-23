@@ -36,6 +36,8 @@ export type CliMode =
        * owner's amount declarations, tool → declaration.
        */
       amountArgs?: Record<string, ToolAmountDeclaration>;
+      /** `--rules <file>`: the owner's sanitizing rules (JSON). */
+      rulesFile?: string;
     } & UpstreamTarget)
   | ({ kind: "tools"; json: boolean } & UpstreamTarget);
 
@@ -66,6 +68,10 @@ Usage:
                                              an allowed-arguments list, give the declaration as JSON:
                                              --amount-arg 'purchase={"argument":"amount","unit":"minor",
                                              "currency":"usd","allowedArguments":["amount","sku"]}'
+  guardian-mcp proxy --rules <file.json> -- <command> [args...]
+                                             Sanitize payloads: allowed values, limits, blocked
+                                             patterns and redaction per tool, and cleaning of
+                                             results (see the README)
   guardian-mcp proxy --url <https-url> [--transport streamable-http|sse] [--header "Name: value"]...
                                              Govern every tool of a remote MCP server (Streamable
                                              HTTP by default, or SSE). The agent still talks stdio.
@@ -121,7 +127,9 @@ export function parseCli(
   if (argv[0] === "proxy") {
     const amounts = extractAmountArgs(argv.slice(1));
     if (!amounts.ok) return amounts;
-    const pins = extractPinFiles(amounts.rest);
+    const ruled = extractRules(amounts.rest);
+    if (!ruled.ok) return ruled;
+    const pins = extractPinFiles(ruled.rest);
     if (!pins.ok) return pins;
     const target = parseTarget("proxy", pins.rest, env);
     if (!target.ok) return target;
@@ -139,6 +147,7 @@ export function parseCli(
       kind: "proxy",
       ...target.target,
       ...(declared ? { pinFiles: pins.pinFiles } : {}),
+      ...(ruled.rulesFile ? { rulesFile: ruled.rulesFile } : {}),
       ...(Object.keys(amounts.amountArgs).length > 0
         ? { amountArgs: amounts.amountArgs }
         : {}),
@@ -230,6 +239,35 @@ function expandEnv(
     ok: true,
     value: value.replace(ENV_REF, (_, name: string) => env[name]!),
   };
+}
+
+/** Take `--rules <file>` out of the proxy options before `--`. */
+function extractRules(
+  argv: readonly string[],
+):
+  | { ok: true; rulesFile?: string; rest: string[] }
+  | { ok: false; message: string } {
+  let rulesFile: string | undefined;
+  const rest: string[] = [];
+  let i = 0;
+  for (; i < argv.length; i++) {
+    const arg = argv[i]!;
+    if (arg === "--") break;
+    if (arg !== "--rules" && !arg.startsWith("--rules=")) {
+      rest.push(arg);
+      continue;
+    }
+    const value = arg === "--rules" ? argv[++i] : arg.slice("--rules=".length);
+    if (!value || value === "--" || rulesFile !== undefined) {
+      return {
+        ok: false,
+        message: `guardian-mcp proxy: --rules needs one file path, given once.\n\n${USAGE}`,
+      };
+    }
+    rulesFile = value;
+  }
+  rest.push(...argv.slice(i));
+  return { ok: true, ...(rulesFile ? { rulesFile } : {}), rest };
 }
 
 /**

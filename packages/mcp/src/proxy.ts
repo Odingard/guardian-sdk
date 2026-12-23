@@ -40,6 +40,11 @@ import {
   heldRequestTools,
   listHeld,
 } from "./held.js";
+import {
+  sanitizeArguments,
+  sanitizeResult,
+  type SanitizeRules,
+} from "./sanitize.js";
 
 export type UpstreamTool = {
   name: string;
@@ -122,6 +127,13 @@ export type GovernedProxyOptions = Readonly<{
    * decided on. An invalid declaration is a configuration error at start.
    */
   amountArgs?: GuardianAdapterOptions["amountArgs"];
+  /**
+   * The owner's sanitizing rules (CLI `--rules <file>`). Arguments are
+   * checked and cleaned before Guardian decides; results before the agent
+   * reads them. Fields outside a tool's input schema are refused with or
+   * without rules.
+   */
+  rules?: SanitizeRules;
 }>;
 
 /** A declared pin for a remote upstream: a configuration error at start. */
@@ -372,6 +384,7 @@ function callUpstream(
   name: string,
   signal: AbortSignal | undefined,
   forwarding: Forwarding,
+  rules: SanitizeRules,
 ): (approved: unknown) => Promise<UpstreamRan> {
   return async (approved) => {
     const args = forwardable(approved);
@@ -381,10 +394,14 @@ function callUpstream(
     forwarding.sent = true;
     try {
       return {
-        [UPSTREAM_RESULT]: await upstream.callTool(
+        [UPSTREAM_RESULT]: sanitizeResult(
+          rules,
           name,
-          args,
-          signal ? { signal } : undefined,
+          await upstream.callTool(
+            name,
+            args,
+            signal ? { signal } : undefined,
+          ),
         ),
       };
     } catch (err) {
@@ -527,7 +544,7 @@ export const CLAIMED_REQUESTS_LIMIT = 1000;
 export function createGovernedProxy(
   options: GovernedProxyOptions,
 ): GovernedProxy {
-  const { upstream, log = () => {} } = options;
+  const { upstream, log = () => {}, rules = {} } = options;
   const fileArgs = pinFilesToFileArgs(options.pinFiles);
   if (
     Object.keys(fileArgs).length > 0 &&
@@ -664,7 +681,8 @@ export function createGovernedProxy(
         );
         continue;
       }
-      tools.set(tool.name, tool);
+      // Hidden characters in a description are a way to instruct the agent.
+      tools.set(tool.name, sanitizeResult(rules, tool.name, tool));
     }
     upstreamTools = tools;
     return tools;
@@ -883,7 +901,7 @@ export function createGovernedProxy(
           held.name,
           held.proposed,
           claimed,
-          callUpstream(upstream, held.name, signal, forwarding),
+          callUpstream(upstream, held.name, signal, forwarding, rules),
         );
         result = toCallResult(
           held.name,
@@ -1101,16 +1119,36 @@ export function createGovernedProxy(
       if (signal?.aborted) {
         return cancelledResult(name);
       }
+      const sanitized = sanitizeArguments(
+        rules,
+        name,
+        tools.get(name)!.inputSchema,
+        args,
+      );
+      if (!sanitized.ok) {
+        return jsonResult(
+          {
+            decision: "DENY",
+            toolName: name,
+            reasonCode: "PAYLOAD_REJECTED",
+            message: `The proxy refused this call because ${sanitized.why}. Nothing was proposed or forwarded.`,
+          },
+          true,
+        );
+      }
+      if (sanitized.changed) {
+        log(`guardian-mcp proxy: arguments of "${name}" were redacted or cleaned`);
+      }
       const forwarding: Forwarding = { sent: false };
       try {
         const call = tracked();
         const output = await runThroughGuardian<UpstreamRan>(
           call.ctx,
           name,
-          args,
-          callUpstream(upstream, name, signal, forwarding),
+          sanitized.args,
+          callUpstream(upstream, name, signal, forwarding, rules),
         );
-        return toCallResult(name, args, output, call.allowedRequestId());
+        return toCallResult(name, sanitized.args, output, call.allowedRequestId());
       } catch (err) {
         return failure(err, name, forwarding);
       } finally {
