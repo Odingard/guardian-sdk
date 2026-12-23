@@ -43,6 +43,8 @@ import {
 import {
   sanitizeArguments,
   sanitizeResult,
+  sanitizeTool,
+  unknownRules,
   type SanitizeRules,
 } from "./sanitize.js";
 
@@ -397,11 +399,7 @@ function callUpstream(
         [UPSTREAM_RESULT]: sanitizeResult(
           rules,
           name,
-          await upstream.callTool(
-            name,
-            args,
-            signal ? { signal } : undefined,
-          ),
+          await upstream.callTool(name, args, signal ? { signal } : undefined),
         ),
       };
     } catch (err) {
@@ -682,7 +680,14 @@ export function createGovernedProxy(
         continue;
       }
       // Hidden characters in a description are a way to instruct the agent.
-      tools.set(tool.name, sanitizeResult(rules, tool.name, tool));
+      tools.set(tool.name, sanitizeTool(rules, tool));
+    }
+    const unknown = unknownRules(rules, tools.keys());
+    if (unknown.length) {
+      // Rule names are the owner's own text, so they are safe to log.
+      const message = `guardian-mcp proxy: the rules file names tools the server does not have: ${unknown.join(", ")}.`;
+      log(message);
+      throw new Error(message);
     }
     upstreamTools = tools;
     return tools;
@@ -1137,7 +1142,9 @@ export function createGovernedProxy(
         );
       }
       if (sanitized.changed) {
-        log(`guardian-mcp proxy: arguments of "${name}" were redacted or cleaned`);
+        log(
+          `guardian-mcp proxy: arguments of "${name}" were redacted or cleaned`,
+        );
       }
       const forwarding: Forwarding = { sent: false };
       try {
@@ -1148,7 +1155,12 @@ export function createGovernedProxy(
           sanitized.args,
           callUpstream(upstream, name, signal, forwarding, rules),
         );
-        return toCallResult(name, sanitized.args, output, call.allowedRequestId());
+        return toCallResult(
+          name,
+          sanitized.args,
+          output,
+          call.allowedRequestId(),
+        );
       } catch (err) {
         return failure(err, name, forwarding);
       } finally {

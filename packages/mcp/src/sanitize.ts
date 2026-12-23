@@ -32,7 +32,8 @@ export type SanitizeRules = Record<string, ToolRules>;
 const KINDS: readonly string[] = ["secrets", "ssn", "cards", "email"];
 
 /** Zero-width, bidi and tag characters. ZWJ/ZWNJ stay: scripts and emoji use them. */
-const HIDDEN = /[\u200B\u200E\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF\u{E0000}-\u{E007F}]/gu;
+const HIDDEN =
+  /[\u200B\u200E\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF\u{E0000}-\u{E007F}]/gu;
 
 const SECRETS: readonly RegExp[] = [
   /-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z ]*PRIVATE KEY-----|$)/g,
@@ -48,7 +49,8 @@ const SECRETS: readonly RegExp[] = [
 ];
 const SSN = /\b(?!000|666|9\d\d)\d{3}-(?!00)\d{2}-(?!0000)\d{4}\b/g;
 const CARD = /\b\d(?:[ -]?\d){12,18}\b/g;
-const EMAIL = /\b[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,253}\.[A-Za-z]{2,24}\b/g;
+const EMAIL =
+  /\b[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,253}\.[A-Za-z]{2,24}\b/g;
 
 function luhn(candidate: string): boolean {
   const digits = candidate.replace(/\D/g, "");
@@ -81,16 +83,22 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+const TEXT_MIME = /^text\/|^application\/(json|xml|yaml)\b|\+(json|xml)\b/i;
+
 /** Every string inside `value` cleaned; base64 payloads are left alone. */
 function cleanValue(value: unknown, clean: Clean): unknown {
   if (typeof value === "string") return cleanString(value, clean);
   if (Array.isArray(value)) return value.map((v) => cleanValue(v, clean));
   if (!isRecord(value)) return value;
-  const binary = typeof value.mimeType === "string";
+  const mime = typeof value.mimeType === "string" ? value.mimeType : undefined;
+  // `blob` is always base64; `data` is plain text when the type says so.
+  const opaque = (k: string) =>
+    mime !== undefined &&
+    (k === "blob" || (k === "data" && !TEXT_MIME.test(mime)));
   return Object.fromEntries(
     Object.entries(value).map(([k, v]) => [
       k,
-      binary && (k === "data" || k === "blob") ? v : cleanValue(v, clean),
+      opaque(k) ? v : cleanValue(v, clean),
     ]),
   );
 }
@@ -113,22 +121,41 @@ function undeclared(
     }
     return undefined;
   }
-  const properties = schema.properties;
-  if (!isRecord(value) || !isRecord(properties)) return undefined;
-  const open =
-    (schema.additionalProperties ?? false) !== false ||
-    "patternProperties" in schema;
+  if (!isRecord(value)) return undefined;
+  const properties = isRecord(schema.properties)
+    ? schema.properties
+    : undefined;
+  const patterns = isRecord(schema.patternProperties)
+    ? Object.entries(schema.patternProperties)
+    : [];
+  const extra = schema.additionalProperties;
+  // A bare `{type: "object"}` declares nothing to check against.
+  if (!properties && !patterns.length && extra !== false) return undefined;
   for (const [key, item] of Object.entries(value)) {
     const at = path ? `${path}.${key}` : key;
-    if (Object.hasOwn(properties, key)) {
-      const found = undeclared(properties[key], item, at);
-      if (found) return found;
-    } else if (!open && key !== "guardianContentPins") {
+    let declared: unknown;
+    if (properties && Object.hasOwn(properties, key)) {
+      declared = properties[key];
+    } else {
+      const match = patterns.find(([source]) => matches(source, key));
+      if (match) declared = match[1];
+      else if ((extra ?? false) !== false) declared = extra;
       // (The reserved pin key is left for the SDK to refuse by name.)
-      return at;
+      else if (key === "guardianContentPins") continue;
+      else return at;
     }
+    const found = undeclared(declared, item, at);
+    if (found) return found;
   }
   return undefined;
+}
+
+function matches(source: string, key: string): boolean {
+  try {
+    return new RegExp(source, "u").test(key);
+  } catch {
+    return false;
+  }
 }
 
 function strings(value: unknown): string[] {
@@ -193,7 +220,20 @@ export function sanitizeArguments(
       }
     }
   }
-  return { ok: true, args: out, changed: JSON.stringify(out) !== JSON.stringify(args) };
+  return {
+    ok: true,
+    args: out,
+    changed: JSON.stringify(out) !== JSON.stringify(args),
+  };
+}
+
+function responseClean(rules: SanitizeRules, tool: string): Clean | undefined {
+  const applied = rulesFor(rules, tool).map((r) => r.response ?? {});
+  const clean: Clean = {
+    redact: new Set(applied.flatMap((r) => r.redact ?? [])),
+    stripHidden: applied.some((r) => r.stripHidden === true),
+  };
+  return clean.redact.size || clean.stripHidden ? clean : undefined;
 }
 
 /** What the upstream returned, cleaned by the owner's `response` rules. */
@@ -202,13 +242,46 @@ export function sanitizeResult<T>(
   tool: string,
   result: T,
 ): T {
-  const applied = rulesFor(rules, tool).map((r) => r.response ?? {});
-  const clean: Clean = {
-    redact: new Set(applied.flatMap((r) => r.redact ?? [])),
-    stripHidden: applied.some((r) => r.stripHidden === true),
-  };
-  if (clean.redact.size === 0 && !clean.stripHidden) return result;
-  return cleanValue(result, clean) as T;
+  const clean = responseClean(rules, tool);
+  return clean ? (cleanValue(result, clean) as T) : result;
+}
+
+/** Cleans descriptions and titles only: names and schema values must still work. */
+function cleanDocs(value: unknown, clean: Clean): unknown {
+  if (Array.isArray(value)) return value.map((v) => cleanDocs(v, clean));
+  if (!isRecord(value)) return value;
+  return Object.fromEntries(
+    Object.entries(value).map(([k, v]) => [
+      k,
+      (k === "description" || k === "title") && typeof v === "string"
+        ? cleanString(v, clean)
+        : cleanDocs(v, clean),
+    ]),
+  );
+}
+
+/**
+ * The tool as the agent sees it. A cleaned result may no longer satisfy the
+ * upstream's output schema, so that schema is not advertised.
+ */
+export function sanitizeTool<T extends { name: string }>(
+  rules: SanitizeRules,
+  tool: T,
+): T {
+  const clean = responseClean(rules, tool.name);
+  if (!clean) return tool;
+  const out = cleanDocs(tool, clean) as Record<string, unknown>;
+  delete out.outputSchema;
+  return { ...out, name: tool.name } as T;
+}
+
+/** Rule names that match no tool: a misspelt one would otherwise limit nothing. */
+export function unknownRules(
+  rules: SanitizeRules,
+  tools: Iterable<string>,
+): string[] {
+  const known = new Set(["*", ...tools]);
+  return Object.keys(rules).filter((k) => !known.has(k));
 }
 
 /** Validate a parsed rules file. A typo is an error, never a skipped rule. */
@@ -236,15 +309,25 @@ export function parseRules(input: unknown): SanitizeRules {
   };
   for (const [tool, raw] of Object.entries(object(input, "the file"))) {
     const rule = object(raw, tool);
-    only(rule, ["allow", "max", "deny", "redact", "stripHidden", "response"], tool);
+    only(
+      rule,
+      ["allow", "max", "deny", "redact", "stripHidden", "response"],
+      tool,
+    );
     cleaning(rule, tool);
-    for (const [name, v] of Object.entries(object(rule.allow ?? {}, `${tool}.allow`))) {
+    for (const [name, v] of Object.entries(
+      object(rule.allow ?? {}, `${tool}.allow`),
+    )) {
       if (!Array.isArray(v)) fail(`${tool}.allow.${name} must be a list`);
     }
-    for (const [name, v] of Object.entries(object(rule.max ?? {}, `${tool}.max`))) {
+    for (const [name, v] of Object.entries(
+      object(rule.max ?? {}, `${tool}.max`),
+    )) {
       if (typeof v !== "number") fail(`${tool}.max.${name} must be a number`);
     }
-    for (const [name, v] of Object.entries(object(rule.deny ?? {}, `${tool}.deny`))) {
+    for (const [name, v] of Object.entries(
+      object(rule.deny ?? {}, `${tool}.deny`),
+    )) {
       if (typeof v !== "string") fail(`${tool}.deny.${name} must be text`);
       try {
         new RegExp(v as string);
