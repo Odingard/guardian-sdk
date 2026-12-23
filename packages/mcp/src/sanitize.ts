@@ -35,6 +35,9 @@ const KINDS: readonly string[] = ["secrets", "ssn", "cards", "email"];
 const HIDDEN =
   /[\u200B\u200E\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF\u{E0000}-\u{E007F}]/gu;
 
+const INVISIBLE =
+  /[\u00AD\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF\u{E0000}-\u{E007F}]/gu;
+
 const SECRETS: readonly RegExp[] = [
   /-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z ]*PRIVATE KEY-----|$)/g,
   /\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/g,
@@ -215,7 +218,12 @@ export function sanitizeArguments(
     for (const [name, source] of Object.entries(rule.deny ?? {})) {
       const target = name === "*" ? out : has(name) ? out[name] : undefined;
       const pattern = new RegExp(source, "i");
-      if (strings(target).some((s) => pattern.test(s))) {
+      // Invisible characters must not split a blocked word, whatever the cleaning rules say.
+      const seen = strings(target).flatMap((s) => [
+        s,
+        s.replace(INVISIBLE, ""),
+      ]);
+      if (seen.some((s) => pattern.test(s))) {
         return { ok: false, why: `"${name}" matches a blocked pattern` };
       }
     }

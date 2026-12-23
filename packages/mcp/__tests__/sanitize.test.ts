@@ -69,6 +69,11 @@ describe("payload sanitizing", () => {
       { "*": { deny: { "*": "drop table" } } },
       { body: "DROP TABLE x" },
     ],
+    [
+      "a blocked word split by invisible characters",
+      { send: { deny: { body: "drop" } } },
+      { body: "dr\u2060\u200Dop x" },
+    ],
   ])("refuses %s before asking Guardian", async (_, rules, args) => {
     const { proxy, request, callTool } = setup(rules);
     const result = await proxy.callTool("send", args);
